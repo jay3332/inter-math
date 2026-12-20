@@ -53,17 +53,18 @@ math { font-family: "Inter Math"; }
 | Feature | Effect |
 |---|---|
 | `ss09` Upright integrals | The default integrals lean about 12°, as in most English-language textbooks. This set switches to upright integrals, which also stretch to any height. |
-| `ss10` Hooked math italics | Entry and exit hooks on italic *v w x i u q*, for a more cursive math italic. (Inter's *t* already ends in a hook; *z* has its own two sets below.) |
+| `ss10` Hooked math italics | Exit hooks on italic *i u q* and hooks at both ends of *x*, for a more cursive math italic. (Inter's *t* already ends in a hook; *v w* and *z* have their own sets below.) |
 | `ss11` Wavy z | A fully cursive *z*: a wavy top stroke that starts with a small hook, and the same wave as its foot, on the baseline. |
 | `ss12` Swash z | A *z* with Inter's straight top bar and a foot that leaves the corner, sweeps below the baseline and flicks up. If `ss11` is on as well, the wavy *z* is used. |
 | `ss13` Product sign with overhanging bar | The bar of ∏ reaches a little past the legs on both sides, as in serif math fonts; ∐ does the same at the bottom. Greek Π is not affected. |
+| `ss14` Hooked v and w | An entry hook at the top left of italic *v* and *w*. |
 | `dtls` | Dotless *i* and *j* under accents (engines apply it themselves) |
 | `ssty` | Script-size forms (engines apply it themselves) |
 
-`ss10`, `ss11` and `ss12` carry through to sub- and superscripts and to bold italic, and can be
-combined freely.
+`ss10`, `ss11`, `ss12` and `ss14` carry through to sub- and superscripts and to bold italic, and
+can be combined freely.
 
-![Default, hooked, swash z and wavy z forms](docs/hooked.png)
+![The letter options](docs/hooked.png)
 
 ![Product sign, default and ss13](docs/product.png)
 
@@ -139,10 +140,9 @@ and Chromium's MathML. Not tested in Microsoft Word or Firefox. The font is unhi
 
 Known limits:
 
-- XeLaTeX and Chromium pick display-size operators before they apply font features, so with `ss09`
-  they set upright integrals in text style but still use the slanted ones in display style.
-  LuaLaTeX and Typst apply the set at every size. With `ss13`, Chromium likewise keeps the plain
-  ∏ ∐ in display style; LuaLaTeX, XeLaTeX and Typst apply it at every size.
+- Chromium picks display-size operators before it applies font features, so with `ss09` it sets
+  upright integrals in text style but keeps the slanted ones in display style, and with `ss13` the
+  display-size ∏ ∐ keep the plain bar. LuaLaTeX, XeLaTeX and Typst apply both sets at every size.
 - In `unicode-math`, `\mathtt`, `\mathsf` and `\mathrm` take their letters from the text fonts by
   default; `\symtt` (or the package option `mathtt=sym`) uses the font's own monospace alphabet.
 

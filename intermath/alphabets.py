@@ -110,13 +110,15 @@ def build(B):
             B.map(u0 + i, name_in(key, cp, suffix))
         for i, cp in enumerate(GREEK_LC):
             B.map(l0 + i, name_in(key, cp, suffix))
-    # opt-in cursive forms: hooked italics (ss10), wavy z (ss11), swash z (ss12)
+    # opt-in cursive forms: hooked x i u q (ss10), wavy z (ss11), swash z (ss12), hooked v w (ss14)
     B.feat_names["ss10"] = "Hooked math italics"
     B.feat_names["ss11"] = "Wavy z"
     B.feat_names["ss12"] = "Swash z"
-    hooked = tuple(g for g in redesign.HOOKED if g != "z")
+    B.feat_names["ss14"] = "Hooked v and w"
+    hooked = tuple(g for g in redesign.HOOKED if g not in ("z", "v", "w"))
     for key, suffix in (("i", ".it"), ("bi", ".bi")):
-        for tag, variant, names in (("ss10", ".hk", hooked), ("ss12", ".hk", ("z",)), ("ss11", ".wv", ("z",))):
+        for tag, variant, names in (("ss10", ".hk", hooked), ("ss14", ".hk", ("v", "w")),
+                                    ("ss12", ".hk", ("z",)), ("ss11", ".wv", ("z",))):
             for g in names:
                 if not B.has(g + suffix):
                     continue

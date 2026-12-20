@@ -53,7 +53,7 @@ def build(B):
                 dtls[a] = b
 
     # stylistic sets must reach the script-size forms whichever feature the engine applies first
-    for tag in ("ss10", "ss11", "ss12"):
+    for tag in ("ss10", "ss11", "ss12", "ss14"):
         for g, alt in list(B.feat[tag].items()):
             if g in ssty and alt in ssty:
                 for a, b in zip(ssty[g], ssty[alt]):

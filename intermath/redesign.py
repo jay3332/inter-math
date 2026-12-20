@@ -9,8 +9,9 @@ the script-size variants):
 * upsilon  - Inter's upsilon is a u without its stem; here it gains an entry flag at the top left.
 * ell      - Inter's looped U+2113, set on the italic angle like the variables around it.
 
-Opt-in (stylistic set 10, "Hooked math italics"): entry/exit hooks on italic v w x i u q, for a
-more cursive math italic.  (Inter's t already ends in such a hook.)  The z has two cursive forms of
+Opt-in (stylistic set 10, "Hooked math italics"): entry/exit hooks on italic x i u q, for a more
+cursive math italic (Inter's t already ends in such a hook); stylistic set 14 ("Hooked v and w")
+does the same for v and w.  The z has two cursive forms of
 its own: stylistic set 12 ("Swash z"), a foot that sweeps below the baseline, and stylistic set 11
 ("Wavy z"), a wavy top stroke and foot.
 
@@ -209,33 +210,14 @@ def hooked_i(src, dot=True):
 
 
 def hooked_u(src):
-    """Cursive u: the bowl rises, thinning, into the stem well above the baseline, so that the stem's
-    exit hook stands clear of it (Inter's bowl runs into the stem right where the hook would turn)."""
-    l, _, stem, extra = _tail(src)
+    """Inter's u with the foot of its right stem turned into the exit hook of the tailed l.  Nothing
+    else is touched, so bowl and stems keep Inter's own even weight."""
+    _, tail, stem, extra = _tail(src)
     raw = _raw(src, "u", True)
     u = _shape(raw)
-    on = _contours(raw)[0]
-    o0, i1_old, i0 = on[0], on[6], on[7]                # bowl bottom outside, old crotch, bowl bottom inside
-    thick = i0[1] - o0[1]
-    xs = i1_old[0]                                      # left edge of the right stem
-    rise = _unit((0, 0), (0.574, 0.819))
-    o1 = (xs, 0.22 * XH + 0.4 * thick)
-    i1 = (xs, o1[1] + 0.76 * thick / rise[0])
-    lo, li = 0.33 * _dist(o0, o1), 0.40 * _dist(i0, i1)
-    arm = Shape()
-    pen = arm.pen()
-    pen.moveTo((o0[0] - 2, o0[1]))
-    pen.lineTo(o0)
-    pen.curveTo((o0[0] + 0.55 * (o1[0] - o0[0]), o0[1]), (o1[0] - rise[0] * lo, o1[1] - rise[1] * lo), o1)
-    pen.lineTo((xs + 40, o1[1]))
-    pen.lineTo((xs + 40, i1[1]))
-    pen.lineTo(i1)
-    pen.curveTo((i1[0] - rise[0] * li, i1[1] - rise[1] * li), (i0[0] + 0.5 * (i1[0] - i0[0]), i0[1]), i0)
-    pen.lineTo((i0[0] - 2, i0[1]))
-    pen.closePath()
-    left = u & poly([(-BIG, BIG), (i0[0], BIG), i0, o0, (o0[0], -BIG), (-BIG, -BIG)])
-    hook = (l & rect(-BIG, -BIG, BIG, XH)).t(u.bounds[2] - stem[1], 0)
-    return _finish(left | arm | hook, True), src.width("u") + extra
+    join = _contours(raw)[0][1]                         # where the bowl's outer edge reaches the stem
+    sh = (u - rect(join[0], -BIG, BIG, join[1])) | tail.t(u.bounds[2] - stem[1], 0)
+    return _finish(sh, True), src.width("u") + extra
 
 
 def hooked_q(src):
