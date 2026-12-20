@@ -255,10 +255,13 @@ def build(B):
     # ---- Z: Inter's bars, doubled diagonal
     def zed(name, top, h, xa, xb, tw, bw):
         G, w = src(name)
-        m = solve_slope(xb - xa, PW, top)
+        # the pair runs from the end of one bar to the end of the other, measured where it leaves
+        # the bars (not at the very top and bottom, which would let the bar ends stick out)
+        m = solve_slope(xb - xa, PW, top - 2 * h)
         fp = PW * math.sqrt(1 + m * m)
-        l1, l2, hull, gz, fp = pair(xb - fp, top, 0, -m, T, GAPT)
-        return rect(xb - tw, top - h, xb, top) | rect(xa, 0, xa + bw, h) | l1 | l2, w
+        l1, l2, hull, gz, fp = pair(xb - fp + m * h, top, 0, -m, T, GAPT)
+        diag = (l1 | l2) & rect(xa, 0, xb, top)
+        return rect(xb - tw, top - h, xb, top) | rect(xa, 0, xa + bw, h) | diag, w
 
     caps["Z"] = zed("Z", CAP, HBAR, 130, 1158, 1036, 1036)
 
