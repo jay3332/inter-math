@@ -99,7 +99,7 @@ math font follows the formula.
 - **Accents.** The bar accent is 640 units long, the width of the circumflex; Inter's text macron
   (554) is short over math letters. `\bar` and `\hat` have one size in TeX, as in any font. Where an
   engine widens accents (Typst over wide letters, TeX for `\widehat`, `\widetilde`, `\wideoverbar`),
-  bars, hats, tildes and arrows grow in small steps and then by assembly.
+  bars, hats, tildes and arrows grow in small steps; bars and arrows then extend to any width.
 - **Geometric shapes** come in the size classes their math names carry (large, medium, small, very
   small). Shapes a cap height tall stand on the baseline; smaller ones are centred on the math axis;
   ◁ ▷ are the size of ⊲ ⊳.
