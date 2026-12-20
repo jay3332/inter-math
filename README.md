@@ -56,6 +56,7 @@ math { font-family: "Inter Math"; }
 | `ss10` Hooked math italics | Entry and exit hooks on italic *v w x i u q*, for a more cursive math italic. (Inter's *t* already ends in a hook; *z* has its own two sets below.) |
 | `ss11` Wavy z | A fully cursive *z*: a wavy top stroke that starts with a small hook, and the same wave as its foot, on the baseline. |
 | `ss12` Swash z | A *z* with Inter's straight top bar and a foot that leaves the corner, sweeps below the baseline and flicks up. If `ss11` is on as well, the wavy *z* is used. |
+| `ss13` Product sign with overhanging bar | The bar of ∏ reaches a little past the legs on both sides, as in serif math fonts; ∐ does the same at the bottom. Greek Π is not affected. |
 | `dtls` | Dotless *i* and *j* under accents (engines apply it themselves) |
 | `ssty` | Script-size forms (engines apply it themselves) |
 
@@ -63,6 +64,8 @@ math { font-family: "Inter Math"; }
 combined freely.
 
 ![Default, hooked, swash z and wavy z forms](docs/hooked.png)
+
+![Product sign, default and ss13](docs/product.png)
 
 Inter's own features (`ss01`–`ss08`, `cv01`–`cv14`, `tnum`, `zero`, …) are still present for the
 upright letters and digits.
@@ -138,7 +141,8 @@ Known limits:
 
 - XeLaTeX and Chromium pick display-size operators before they apply font features, so with `ss09`
   they set upright integrals in text style but still use the slanted ones in display style.
-  LuaLaTeX and Typst apply the set at every size.
+  LuaLaTeX and Typst apply the set at every size. With `ss13`, Chromium likewise keeps the plain
+  ∏ ∐ in display style; LuaLaTeX, XeLaTeX and Typst apply it at every size.
 - In `unicode-math`, `\mathtt`, `\mathsf` and `\mathrm` take their letters from the text fonts by
   default; `\symtt` (or the package option `mathtt=sym`) uses the font's own monospace alphabet.
 

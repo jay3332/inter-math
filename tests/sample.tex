@@ -6,6 +6,7 @@
 \setmainfont{Inter}[Path=vendor/inter/extras/otf/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic]
 \setmathfont{InterMath-Regular.otf}[Path=dist/]
 \setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={9,10},version=alt]
+\setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={13},version=prod]
 \setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={10,12},version=swash]
 \setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={10,11},version=wavy]
 \setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
@@ -35,4 +36,8 @@ Stylistic sets 10 and 12 (swash z): $f(z)=az^2+bz+c$, $z=x+iy$, $x_i^2+z_{uv}+u^
 
 \mathversion{wavy}
 Stylistic sets 10 and 11 (wavy z): $f(z)=az^2+bz+c$, $z=x+iy$, $x_i^2+z_{uv}+u^z$, $\zeta(z)$, $\mathbfit{z}$
+
+\mathversion{prod}
+Stylistic set 13 (product sign with overhanging bar): $\prod_{k=1}^n a_k$, $\coprod_i X_i$, $\Pi$
+\[ \prod_{k=1}^{n}(1+x_k) \qquad \coprod_{i\in I} X_i \qquad \prod_{p\ \text{prime}}\frac{1}{1-p^{-s}} \]
 \end{document}

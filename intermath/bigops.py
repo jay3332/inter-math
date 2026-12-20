@@ -32,6 +32,26 @@ def build(B):
     B.add("uni2210", prod.flipy((pb[1] + pb[3]) / 2), B.width("product"), 0x2210)
     variant("uni2210", B.shape("product.dp").flipy(A), B.width("product.dp"))
 
+    # --- opt-in (ss13): the bar of the product / coproduct overhangs the legs a little on both sides
+    def overhang(name, alt, bar, leg, bottom):
+        sh, e = B.shape(name), round(0.4 * leg)
+        x0, y0, x1, y1 = sh.bounds
+        ext = rect(x0 - e, y0, x1 + e, y0 + bar) if bottom else rect(x0 - e, y1 - bar, x1 + e, y1)
+        B.add(alt, (sh | ext).t(e, 0), B.width(name) + 2 * e)   # side bearings stay as they were
+        B.feat["ss13"][name] = alt
+
+    reg = B.src("r").ops("product")
+    ys = sorted({round(y) for _, pts in reg for _, y in pts})
+    xs = sorted({round(x) for _, pts in reg for x, _ in pts})
+    lys = sorted({round(y) for _, pts in light.ops("product") for _, y in pts})
+    lxs = sorted({round(x) for _, pts in light.ops("product") for x, _ in pts})
+    for name, bottom in (("product", False), ("uni2210", True)):
+        overhang(name, name + ".ob", ys[-1] - ys[-2], xs[1] - xs[0], bottom)
+        overhang(name + ".dp", name + ".ob.dp", (lys[-1] - lys[-2]) * K, (lxs[1] - lxs[0]) * K, bottom)
+        B.vvar[name + ".ob"] = [name + ".ob", name + ".ob.dp"]
+        B.extended.add(name + ".ob.dp")
+    B.feat_names["ss13"] = "Product sign with overhanging bar"
+
     # --- drawn n-ary operators ------------------------------------------------
     def nary(cp, draw, wd_text, lsb=170):
         """draw(x0, x1, y0, y1, w) -> shape."""
