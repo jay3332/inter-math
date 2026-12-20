@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Inter Math – MathML test</title>
 <style>
-@font-face { font-family: "Inter Math"; src: url("../dist/InterMath-Regular.otf"); }
+@font-face { font-family: "Inter Math"; src: url("../dist/InterMath-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; src: url("../vendor/inter/extras/otf/Inter-Regular.otf"); }
 body { font: 18px/1.6 "Inter", sans-serif; margin: 2rem; background: #fff; color: #000; }
 math { font-family: "Inter Math"; font-size: 1.1em; }
 p.d { text-align: center; margin: 1.1em 0; }
-.up math { font-feature-settings: "ss09"; }
+.up math { font-feature-settings: "ss09", "ss10"; }
 </style></head><body>
 <p>Inline: <math><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>,
 <math><mi>x</mi><mo>∈</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo>∩</mo><mi>C</mi></math>,
-<math><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.17em"/><mi>d</mi><mi>x</mi></math>,
+<math><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>f</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mspace width="0.17em"/><mi>d</mi><mi>x</mi></math>,
 <math><msqrt><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></msqrt></math>,
 <math><mi mathvariant="normal">ℝ</mi><mo>,</mo><mi>ℒ</mi><mo>,</mo><mi>𝔤</mi><mo>,</mo><mi>ℓ</mi><mo>,</mo><mi>ℏ</mi></math>.</p>
 <p class="d"><math display="block"><mrow>
@@ -38,7 +38,6 @@ p.d { text-align: center; margin: 1.1em 0; }
 <mspace width="2em"/>
 <mover accent="true"><mi>x</mi><mo>^</mo></mover><mover accent="true"><mi>y</mi><mo>~</mo></mover><mover accent="true"><mi>z</mi><mo>¯</mo></mover><mover accent="true"><mi>v</mi><mo>→</mo></mover>
 <mover><mrow><mi>A</mi><mi>B</mi><mi>C</mi></mrow><mo>^</mo></mover>
-<mover><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>¯</mo></mover>
 <mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>
 </mrow></math></p>
 <p class="d"><math display="block"><mrow>
@@ -51,8 +50,8 @@ p.d { text-align: center; margin: 1.1em 0; }
 <munder><mo>⋃</mo><mrow><mi>i</mi><mo>∈</mo><mi>I</mi></mrow></munder><msub><mi>A</mi><mi>i</mi></msub>
 <munder><mo>⨁</mo><mi>k</mi></munder><msub><mi>V</mi><mi>k</mi></msub>
 <munder><mo>∏</mo><mi>p</mi></munder><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>p</mi><mrow><mo>−</mo><mi>s</mi></mrow></msup></mrow></mfrac>
-<mspace width="1.5em"/><msup><mi>f</mi><mo>′</mo></msup><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="1em"/><msup><mi>a</mi><msup><mi>b</mi><msup><mi>c</mi><mi>d</mi></msup></msup></msup>
+<mspace width="1.5em"/><msup><mi>f</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mspace width="1em"/><msup><mi>a</mi><msup><mi>b</mi><msup><mi>c</mi><mi>d</mi></msup></msup></msup>
 </mrow></math></p>
 <p class="d"><math display="block"><mrow><mi>𝒜</mi><mi>ℬ</mi><mi>𝒞</mi><mi>𝒟</mi><mi>ℰ</mi><mi>ℱ</mi><mspace width="1em"/><mi>𝔸</mi><mi>𝔹</mi><mi>ℂ</mi><mi>ℕ</mi><mi>ℚ</mi><mi>ℝ</mi><mi>ℤ</mi><mspace width="1em"/><mi>𝔄</mi><mi>𝔅</mi><mi>ℭ</mi><mspace width="1em"/><mi>α</mi><mi>β</mi><mi>γ</mi><mi>δ</mi><mi>ε</mi><mi>ζ</mi><mi>η</mi><mi>θ</mi><mi>λ</mi><mi>μ</mi><mi>ν</mi><mi>ξ</mi><mi>π</mi><mi>ρ</mi><mi>σ</mi><mi>τ</mi><mi>φ</mi><mi>χ</mi><mi>ψ</mi><mi>ω</mi><mspace width="1em"/><mi mathvariant="normal">Γ</mi><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Ω</mi></mrow></math></p>
-<p class="d up">Upright integrals (ss09): <math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>d</mi><mi>x</mi><mspace width="1em"/><msub><mo>∮</mo><mi>γ</mi></msub><mi>f</mi></mrow></math></p>
+<p class="d up">Text-style operators with ss09 + ss10 (browsers choose display-size operators before applying features): <math><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mi>d</mi><mi>x</mi><mspace width="1em"/><msub><mo>∮</mo><mi>γ</mi></msub><mi>f</mi><mspace width="1em"/><mi>v</mi><mo>=</mo><mi>ν</mi><mi>t</mi><mo>,</mo><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>z</mi><mrow><mi>u</mi><mi>v</mi></mrow></msub><mo>,</mo><mi>w</mi><mo>=</mo><msub><mi>q</mi><mi>x</mi></msub></mrow></math></p>
 </body></html>

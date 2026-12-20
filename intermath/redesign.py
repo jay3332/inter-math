@@ -10,14 +10,15 @@ the script-size variants):
 * ell      - Inter's looped U+2113, set on the italic angle like the variables around it.
 
 Opt-in (stylistic set 10, "Hooked math italics"): entry/exit hooks on italic v w x i u q and a
-curved foot on z, for a more cursive math italic.  (Inter's t already ends in such a hook.)
+swash foot on z, for a more cursive math italic.  (Inter's t already ends in such a hook.)
+Stylistic set 11 ("Wavy z") gives the z a wavy top stroke as well.
 
 All edits are made on un-slanted outlines (so stems are vertical) and slanted back afterwards.
 """
 import math
 
 from .core import SLANT, XH
-from .geom import BIG, Shape, curve, poly, rect
+from .geom import BIG, Shape, curve, line, poly, rect
 
 UPRIGHT = ("r", "m", "sb", "b", "xb")
 ITALIC = {"i": "r", "mi": "m", "sbi": "sb", "bi": "b", "xbi": "xb"}
@@ -126,7 +127,7 @@ def _flag(src, italic, outer, inner):
     sh = lambda q: (q[0] + dx, q[1])
     cb1t = (bt[0] + ui[0] * _dist(cb1, b), bt[1] + ui[1] * _dist(cb1, b))
     ca2t = (at[0] + uo[0] * _dist(ca2, a), at[1] + uo[1] * _dist(ca2, a))
-    y_low = a[1] - 170
+    lap = 3          # overlap with the stroke below the cut; no deeper, the stroke may curve there
     s = Shape()
     pen = s.pen()
     pen.moveTo(bt)
@@ -135,8 +136,8 @@ def _flag(src, italic, outer, inner):
     pen.lineTo(sh(blp))
     pen.lineTo(sh(p))
     pen.curveTo(sh(ca1), ca2t, at)
-    pen.lineTo((_at(outer[0], outer[1], y_low), y_low))
-    pen.lineTo((_at(inner[0], inner[1], y_low), y_low))
+    pen.lineTo((_at(outer[0], outer[1], a[1] - lap), a[1] - lap))
+    pen.lineTo((_at(inner[0], inner[1], b[1] - lap), b[1] - lap))
     pen.closePath()
     top = XH + 120
     cut = poly([(at[0] - 4, at[1]), (bt[0] + 4, bt[1]),
@@ -207,14 +208,33 @@ def hooked_i(src, dot=True):
 
 
 def hooked_u(src):
-    _, tail, stem, extra = _tail(src)
+    """Cursive u: the bowl rises, thinning, into the stem well above the baseline, so that the stem's
+    exit hook stands clear of it (Inter's bowl runs into the stem right where the hook would turn)."""
+    l, _, stem, extra = _tail(src)
     raw = _raw(src, "u", True)
     u = _shape(raw)
     on = _contours(raw)[0]
-    join = on[0]                                        # where the bowl runs into the right stem
-    xr = u.bounds[2]
-    sh = (u - rect(join[0] - 8, -BIG, BIG, join[1] + 45)) | tail.t(xr - stem[1], 0)
-    return _finish(sh, True), src.width("u") + extra
+    o0, i1_old, i0 = on[0], on[6], on[7]                # bowl bottom outside, old crotch, bowl bottom inside
+    thick = i0[1] - o0[1]
+    xs = i1_old[0]                                      # left edge of the right stem
+    rise = _unit((0, 0), (0.574, 0.819))
+    o1 = (xs, 0.22 * XH + 0.4 * thick)
+    i1 = (xs, o1[1] + 0.76 * thick / rise[0])
+    lo, li = 0.33 * _dist(o0, o1), 0.40 * _dist(i0, i1)
+    arm = Shape()
+    pen = arm.pen()
+    pen.moveTo((o0[0] - 2, o0[1]))
+    pen.lineTo(o0)
+    pen.curveTo((o0[0] + 0.55 * (o1[0] - o0[0]), o0[1]), (o1[0] - rise[0] * lo, o1[1] - rise[1] * lo), o1)
+    pen.lineTo((xs + 40, o1[1]))
+    pen.lineTo((xs + 40, i1[1]))
+    pen.lineTo(i1)
+    pen.curveTo((i1[0] - rise[0] * li, i1[1] - rise[1] * li), (i0[0] + 0.5 * (i1[0] - i0[0]), i0[1]), i0)
+    pen.lineTo((i0[0] - 2, i0[1]))
+    pen.closePath()
+    left = u & poly([(-BIG, BIG), (i0[0], BIG), i0, o0, (o0[0], -BIG), (-BIG, -BIG)])
+    hook = (l & rect(-BIG, -BIG, BIG, XH)).t(u.bounds[2] - stem[1], 0)
+    return _finish(left | arm | hook, True), src.width("u") + extra
 
 
 def hooked_q(src):
@@ -226,7 +246,33 @@ def hooked_q(src):
     return _finish(sh, True), src.width("q") + extra * 0.6
 
 
-def hooked_z(src):
+def _miter(p, a, b, w1, w2):
+    """Outer wedge of a sharp joint at p between strokes arriving along a and leaving along b."""
+    left = (a[0] * b[1] - a[1] * b[0]) > 0
+    na = (a[1], -a[0]) if left else (-a[1], a[0])
+    nb = (b[1], -b[0]) if left else (-b[1], b[0])
+    q1 = (p[0] + na[0] * w1 / 2, p[1] + na[1] * w1 / 2)
+    q2 = (p[0] + nb[0] * w2 / 2, p[1] + nb[1] * w2 / 2)
+    # tip: q1 + t*a = q2 + u*b
+    den = a[0] * b[1] - a[1] * b[0]
+    t = ((q2[0] - q1[0]) * b[1] - (q2[1] - q1[1]) * b[0]) / den
+    tip = (q1[0] + a[0] * t, q1[1] + a[1] * t)
+    return poly([p, q1, tip, q2])
+
+
+def _s(a, b, k=0.5):
+    """S-shaped (or arched) cubic between two points whose tangents are both horizontal."""
+    dx = b[0] - a[0]
+    return (a, (a[0] + k * dx, a[1]), (b[0] - k * dx, b[1]), b)
+
+
+def swash_z(src, wavy):
+    """Cursive z drawn with an even stroke.
+
+    wavy=False: Inter's bar and diagonal, with a foot that leaves the corner, sweeps below the baseline
+    and flicks up.  wavy=True: the top is a tilde that starts with a small hook and the foot is a tilde
+    sitting on the baseline.
+    """
     raw = _raw(src, "z", True)
     on = _contours(raw)[0]
     n = len(on)
@@ -237,26 +283,60 @@ def hooked_z(src):
     p10, p9 = on[(ibl + step) % n], on[(ibl + 2 * step) % n]
     p1, p2, p3, p4 = (on[(ibr - k * step) % n] for k in (1, 2, 3, 4))
     bl, br = on[ibl], on[ibr]
-    th = p1[1]
+    th = p1[1]                                          # weight of the horizontal strokes
     wd = br[0] - bl[0]
-    z = _shape(raw)
-    y_up = p3[1] + 230
-    s = Shape()
-    pen = s.pen()
-    pen.moveTo(p10)
-    pen.lineTo(bl)
-    pen.curveTo((bl[0] + 0.30 * wd, -0.46 * th), (bl[0] + 0.72 * wd, -0.42 * th), (br[0] + 34, 0.26 * th))
-    pen.lineTo((br[0] + 8, 1.22 * th))
-    pen.curveTo((br[0] - 0.25 * wd, 0.66 * th), (p2[0] + 0.24 * wd, 0.60 * th), p2)
-    pen.lineTo(p3)
-    pen.lineTo((_at(p3, p4, y_up), y_up))
-    pen.lineTo((_at(p10, p9, y_up), y_up))
-    pen.closePath()
-    sh = (z - rect(-BIG, -BIG, BIG, p3[1] + 0.5)) | s
-    return _finish(sh, True), src.width("z") + 30
+    x0 = bl[0]
+    yb, yt = th / 2, XH - th / 2
+
+    def left(y):
+        return _at(p10, p9, y)
+
+    def right(y):
+        return _at(p3, p4, y)
+
+    # Inter's diagonal, with its own vertical cuts at both ends
+    diag = poly([(left(0), 0), (right(0), 0), (right(XH), XH), (left(XH), XH)]) & rect(x0, 0, p4[0], XH)
+    flick = _unit((0, 0), (0.62, 0.78))
+
+    if not wavy:
+        bar = _shape(raw) & rect(-BIG, p9[1], BIG, BIG)
+        f0 = (x0 + 0.06 * wd, yb)
+        f1 = (x0 + 0.80 * wd, yb - 0.235 * XH)
+        f2 = (x0 + 1.05 * wd, f1[1] + 0.125 * XH)
+        dx = f1[0] - f0[0]
+        foot = curve([
+            (f0, (f0[0] + 0.36 * dx, f0[1]), (f1[0] - 0.42 * dx, f1[1]), f1),
+            (f1, (f1[0] + 0.12 * wd, f1[1]), (f2[0] - flick[0] * 0.09 * wd, f2[1] - flick[1] * 0.09 * wd), f2),
+        ], th)
+        return _finish(bar | diag | foot, True), src.width("z") + 0.05 * wd
+
+    # tilde top: hook, hump, a long dip, and a short rise into the corner (cut like Inter's own corner)
+    dip = 0.06 * XH + 0.2 * th
+    up = _unit((0, 0), (1, 0.52))
+    t3 = ((left(yt) + right(yt)) / 2, yt - 0.03 * XH)
+    t0 = (x0 - 0.04 * wd + th / 2, yt - 0.20 * XH)
+    t1 = (t0[0] + th / 2 + 0.135 * wd, yt + 10)
+    t2 = (t1[0] + 0.62 * (t3[0] - t1[0]), yt - dip)
+    run = t3[0] - t2[0]
+    wave = [
+        (t0, (t0[0], t0[1] + 0.58 * (t1[1] - t0[1])), (t1[0] - 0.58 * (t1[0] - t0[0]), t1[1]), t1),
+        _s(t1, t2, 0.42),
+        (t2, (t2[0] + 0.5 * run, t2[1]), (t3[0] - up[0] * 0.35 * run, t3[1] - up[1] * 0.35 * run), t3),
+        (t3, (t3[0] + up[0] * 1.5 * th, t3[1] + up[1] * 1.5 * th)),
+    ]
+    top = curve(wave, th) & poly([(-BIG, BIG), (t2[0], BIG), (t2[0], XH), (p4[0], XH), p4, (right(0), 0), (-BIG, 0)])
+    # the foot is the same wave turned half a circle about the middle of the diagonal
+    cx = (left(XH / 2) + right(XH / 2)) / 2
+
+    def turn(q):
+        return (2 * cx - q[0], XH - q[1])
+    r2 = turn(t2)
+    foot = curve([tuple(turn(q) for q in seg) for seg in wave], th)
+    foot = foot & poly([(BIG, -BIG), (r2[0], -BIG), (r2[0], 0), (x0, 0), p10, (left(XH), XH), (BIG, XH)])
+    return _finish(top | diag | foot, True), src.width("z")
 
 
-HOOK_FN = {"v": hooked_v, "w": hooked_w, "x": hooked_x, "z": hooked_z, "i": hooked_i,
+HOOK_FN = {"v": hooked_v, "w": hooked_w, "x": hooked_x, "z": lambda s: swash_z(s, False), "i": hooked_i,
            "dotlessi": lambda s: hooked_i(s, dot=False), "u": hooked_u, "q": hooked_q}
 
 
@@ -279,6 +359,7 @@ def install(B):
         if italic:
             for g, fn in HOOK_FN.items():
                 new[g + ".hk"] = fn(src)
+            new["z.wv"] = swash_z(src, True)
         else:
             new["uni2113"] = ell(src)
         jobs.append((src, new))

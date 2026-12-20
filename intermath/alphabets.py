@@ -41,8 +41,7 @@ GREEK = [
     (0x1D790, 0x1D7AA, "bi", ".bi"),
 ]
 NOTO_BLOCKS = [  # (first, last) taken from Noto Sans Math, rescaled to Inter's cap height
-    (0x1D504, 0x1D537), (0x1D56C, 0x1D59F),
-    (0x1D538, 0x1D56B), (0x1D7D8, 0x1D7E1), (0x213C, 0x2140), (0x2145, 0x2149),
+    (0x1D504, 0x1D537), (0x1D56C, 0x1D59F),      # Fraktur (blackboard bold is drawn in bb.py)
 ]
 
 
@@ -111,17 +110,20 @@ def build(B):
             B.map(u0 + i, name_in(key, cp, suffix))
         for i, cp in enumerate(GREEK_LC):
             B.map(l0 + i, name_in(key, cp, suffix))
-    # opt-in hooked italics (ss10)
+    # opt-in cursive forms: hooked italics (ss10), wavy z (ss11)
     B.feat_names["ss10"] = "Hooked math italics"
+    B.feat_names["ss11"] = "Wavy z"
     for key, suffix in (("i", ".it"), ("bi", ".bi")):
-        for g in redesign.HOOKED:
-            if not B.has(g + suffix):
-                continue
-            new = g + ".hk" + suffix
-            B.imp(key, g + ".hk", new)
-            B.slanted.add(new)
-            B.style_of[new] = (suffix, g)
-            B.feat["ss10"][g + suffix] = new
+        for tag, variant, names in (("ss10", ".hk", redesign.HOOKED), ("ss11", ".wv", ("z",))):
+            for g in names:
+                if not B.has(g + suffix):
+                    continue
+                new = g + variant + suffix
+                B.imp(key, g + variant, new)
+                B.slanted.add(new)
+                B.style_of[new] = (suffix, g)
+                B.feat[tag][g + suffix] = new
+        B.feat["ss11"]["z.hk" + suffix] = "z.wv" + suffix      # ss10 + ss11 together
     # digamma (bold)
     B.map(0x1D7CA, imp("b", 0x3DC, ".bd"))
     B.map(0x1D7CB, imp("b", 0x3DD, ".bd"))
@@ -133,7 +135,7 @@ def build(B):
         B.map(0x1D7EC + i, imp("b", 0x30 + i, ".bd"))      # sans bold
         B.map(0x1D7E2 + i, d)                               # sans
 
-    # script, fraktur, monospace: donor outlines from Noto Sans Math
+    # Fraktur: donor outlines from Noto Sans Math
     noto = B.src("noto")
     k = CAP / noto.tt["OS/2"].sCapHeight
     for a, b in NOTO_BLOCKS:

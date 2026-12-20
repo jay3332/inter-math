@@ -5,6 +5,8 @@
 \usepackage{unicode-math}
 \setmainfont{Inter}[Path=vendor/inter/extras/otf/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic]
 \setmathfont{InterMath-Regular.otf}[Path=dist/]
+\setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={9,10},version=alt]
+\setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={10,11},version=wavy]
 \setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
 \begin{document}
 \textbf{Inter Math} --- sample. Inline: $e^{i\pi}+1=0$, $f\colon X\to Y$, $x\in A\cup B\cap C$, $a\le b<c\ne d$,
@@ -20,9 +22,13 @@ $\sum_{k=1}^n k^2$, $\int_0^1 f(x)\,dx$, $\lim_{n\to\infty} a_n$, $\sqrt{x^2+y^2
 \[ \bigcup_{i\in I}A_i \quad \bigcap_{i\in I}B_i \quad \bigoplus_{k}V_k \quad \bigotimes_{k}W_k \quad \bigvee_j p_j \quad \bigwedge_j q_j \quad \coprod_{\alpha}X_\alpha \quad \iiint_V\rho\,dV \quad \int\!f \]
 \[ \alpha\beta\gamma\delta\epsilon\varepsilon\zeta\eta\theta\vartheta\iota\kappa\varkappa\lambda\mu\nu\xi\pi\varpi\rho\varrho\sigma\varsigma\tau\upsilon\phi\varphi\chi\psi\omega \quad \Gamma\Delta\Theta\Lambda\Xi\Pi\Sigma\Upsilon\Phi\Psi\Omega \]
 \[ \mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ} \quad \mathbb{ABCDEFGHIJKLMNOPQRSTUVWXYZ} \]
-\[ \mathfrak{ABCDEFGHIJKLM\,abcdefghijklm} \quad \mathbf{Abc}\ \mathit{Abc}\ \mathbfit{Abc}\ \mathsf{Abc}\ \mathtt{Abc}\ \mathbb{k123}\ \symbfcal{ABC}\ \mathscr{abc} \]
-\[ \forall\varepsilon>0\ \exists\delta>0:\ |x-a|<\delta\Rightarrow|f(x)-f(a)|<\varepsilon \qquad A\subseteq B\not\subset C \quad a\equiv b \pmod n \quad x\approx y\simeq z\cong w\sim v \quad p\wedge q\vee\neg r \quad \emptyset\ \infty\ \partial\ \nabla\ \aleph_0 \]
+\[ \mathfrak{ABCDEFGHIJKLM\,abcdefghijklm} \quad \mathbf{Abc}\ \mathit{Abc}\ \mathbfit{Abc}\ \symsf{Abc}\ \symtt{Abc012}\ \mathbb{k123}\ \symbfcal{ABC}\ \mathscr{abc} \]
+\[ \forall\varepsilon>0\ \exists\delta>0:\ |x-a|<\delta\Rightarrow|f(x)-f(a)|<\varepsilon \qquad A\subseteq B\not\subset C \quad a\equiv b \pmod n \]
+\[ x\approx y\simeq z\cong w\sim v \quad p\wedge q\vee\neg r \quad \emptyset\ \infty\ \partial\ \nabla\ \aleph_0\ \wp\ \ell\ \hbar \quad v\nu\ u\upsilon\ a\alpha\ w\omega \quad l\,I\,1\,| \]
 \[ f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} \qquad \frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}=0 \qquad a^{b^{c^d}}\ x_{i_{j_k}} \qquad \frac{1}{1+\frac{1}{1+\frac{1}{1+x}}} \]
-{\setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet=9]
-Upright integrals (\texttt{ss09}): $\int_0^1 f$, \[ \int_a^b f(x)\,dx \quad \oint_\gamma f \quad \iint_D g \]}
+\mathversion{alt}
+Stylistic sets 9 (upright integrals) and 10 (hooked italics): $\int_0^1 f$, $v=\nu t$, $x_i^2+z_{uv}$, $w=q_x+u^z$
+\[ \int_a^b f(x)\,dx \quad \oint_\gamma f \quad \iint_D g \quad \mathbfit{vwxizuq} \]
+\mathversion{wavy}
+Stylistic sets 10 and 11 (wavy z): $f(z)=az^2+bz+c$, $z=x+iy$, $x_i^2+z_{uv}+u^z$, $\zeta(z)$, $\mathbfit{z}$
 \end{document}

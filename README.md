@@ -4,7 +4,7 @@ An OpenType math font for the [Inter](https://github.com/rsms/inter) typeface, i
 accompanies Fira Sans: math alphabets, operators, relations, arrows, extensible delimiters, big
 operators and a full `MATH` table, drawn to Inter's metrics and stroke weights.
 
-![Lowercase math alphabets](docs/lowercase.png)
+![Sample set with LuaLaTeX](docs/sample.png)
 
 The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst and desktop use,
 `InterMath-Regular.woff2` for the web.
@@ -17,7 +17,7 @@ The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst a
 \usepackage{unicode-math}
 \setmainfont{Inter}
 \setmathfont{InterMath-Regular.otf}
-% options: \setmathfont{InterMath-Regular.otf}[StylisticSet={9,10}]
+% options: \setmathfont{InterMath-Regular.otf}[StylisticSet={9,10,11}]
 ```
 
 **Typst**
@@ -25,7 +25,7 @@ The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst a
 ```typst
 #set text(font: "Inter")
 #show math.equation: set text(font: "Inter Math")
-// options: #show math.equation: set text(font: "Inter Math", stylistic-set: (9, 10))
+// options: #show math.equation: set text(font: "Inter Math", stylistic-set: (9, 10, 11))
 ```
 
 **Web (MathML)**
@@ -33,7 +33,7 @@ The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst a
 ```css
 @font-face { font-family: "Inter Math"; src: url("InterMath-Regular.woff2") format("woff2"); }
 math { font-family: "Inter Math"; }
-/* options: math { font-feature-settings: "ss09", "ss10"; } */
+/* options: math { font-feature-settings: "ss09", "ss10", "ss11"; } */
 ```
 
 ## What is in it
@@ -53,12 +53,19 @@ math { font-family: "Inter Math"; }
 | Feature | Effect |
 |---|---|
 | `ss09` Upright integrals | The default integrals lean about 12°, as in most English-language textbooks. This set switches to upright integrals, which also stretch to any height. |
-| `ss10` Hooked math italics | Entry and exit hooks on italic *v w x i u q* and a curved foot on *z*, for a more cursive math italic. They carry through to sub- and superscripts and to bold italic. (Inter's *t* already ends in a hook.) |
+| `ss10` Hooked math italics | Entry and exit hooks on italic *v w x i u q*, and a *z* whose foot leaves the corner, sweeps below the baseline and flicks up, for a more cursive math italic. They carry through to sub- and superscripts and to bold italic. (Inter's *t* already ends in a hook.) |
+| `ss11` Wavy z | A fully cursive *z*: a wavy top stroke that starts with a small hook, and a wavy foot that stays on the baseline. Works on its own or together with `ss10`. |
 | `dtls` | Dotless *i* and *j* under accents (engines apply it themselves) |
 | `ssty` | Script-size forms (engines apply it themselves) |
 
+![Default, hooked and wavy forms](docs/hooked.png)
+
 Inter's own features (`ss01`–`ss08`, `cv01`–`cv14`, `tnum`, `zero`, …) are still present for the
 upright letters and digits.
+
+## Alphabets
+
+![Lowercase math alphabets](docs/lowercase.png)
 
 ## Design notes
 
@@ -81,7 +88,9 @@ math font follows the formula.
   beside the stem.
 - **Calligraphic** (script) capitals and lowercase, regular and bold, are drawn for this font: a
   monoline, slanted hand with Inter's stroke and terminals.
-- **Double-struck** letters and digits are derived from Inter's own outlines.
+- **Double-struck** letters, digits and ℼ ℽ ℾ ℿ ⅀ ⅅ ⅆ ⅇ ⅈ ⅉ are built from Inter's own outlines at
+  Inter's widths: straight stems and diagonals become two thin lines, round letters get one thin
+  line inside the bowl, so that ℝ ℕ ℤ ℚ ℂ stay open at text size.
 - **Monospace** letters and digits come from [Paper Mono](https://github.com/paper-design/paper-mono),
   scaled to Inter's cap height. **Fraktur**, the Hebrew letterlike symbols, card suits, music signs
   and the Maltese cross come from [Noto Sans Math](https://github.com/notofonts/math).
@@ -123,9 +132,9 @@ and Chromium's MathML. Not tested in Microsoft Word or Firefox. The font is unhi
 
 Known limits:
 
-- XeLaTeX picks display-size operators before it applies font features, so with `ss09` it sets
-  upright integrals in text style but still uses the slanted ones in display style. LuaLaTeX and
-  Typst apply the set at every size.
+- XeLaTeX and Chromium pick display-size operators before they apply font features, so with `ss09`
+  they set upright integrals in text style but still use the slanted ones in display style.
+  LuaLaTeX and Typst apply the set at every size.
 - In `unicode-math`, `\mathtt`, `\mathsf` and `\mathrm` take their letters from the text fonts by
   default; `\symtt` (or the package option `mathtt=sym`) uses the font's own monospace alphabet.
 
