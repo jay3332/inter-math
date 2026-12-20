@@ -17,7 +17,7 @@ The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst a
 \usepackage{unicode-math}
 \setmainfont{Inter}
 \setmathfont{InterMath-Regular.otf}
-% options: \setmathfont{InterMath-Regular.otf}[StylisticSet={9,10,11}]
+% options: \setmathfont{InterMath-Regular.otf}[StylisticSet={9,10,12}]
 ```
 
 **Typst**
@@ -25,7 +25,7 @@ The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst a
 ```typst
 #set text(font: "Inter")
 #show math.equation: set text(font: "Inter Math")
-// options: #show math.equation: set text(font: "Inter Math", stylistic-set: (9, 10, 11))
+// options: #show math.equation: set text(font: "Inter Math", stylistic-set: (9, 10, 12))
 ```
 
 **Web (MathML)**
@@ -33,7 +33,7 @@ The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst a
 ```css
 @font-face { font-family: "Inter Math"; src: url("InterMath-Regular.woff2") format("woff2"); }
 math { font-family: "Inter Math"; }
-/* options: math { font-feature-settings: "ss09", "ss10", "ss11"; } */
+/* options: math { font-feature-settings: "ss09", "ss10", "ss12"; } */
 ```
 
 ## What is in it
@@ -53,12 +53,16 @@ math { font-family: "Inter Math"; }
 | Feature | Effect |
 |---|---|
 | `ss09` Upright integrals | The default integrals lean about 12°, as in most English-language textbooks. This set switches to upright integrals, which also stretch to any height. |
-| `ss10` Hooked math italics | Entry and exit hooks on italic *v w x i u q*, and a *z* whose foot leaves the corner, sweeps below the baseline and flicks up, for a more cursive math italic. They carry through to sub- and superscripts and to bold italic. (Inter's *t* already ends in a hook.) |
-| `ss11` Wavy z | A fully cursive *z*: a wavy top stroke that starts with a small hook, and a wavy foot that stays on the baseline. Works on its own or together with `ss10`. |
+| `ss10` Hooked math italics | Entry and exit hooks on italic *v w x i u q*, for a more cursive math italic. (Inter's *t* already ends in a hook; *z* has its own two sets below.) |
+| `ss11` Wavy z | A fully cursive *z*: a wavy top stroke that starts with a small hook, and the same wave as its foot, on the baseline. |
+| `ss12` Swash z | A *z* with Inter's straight top bar and a foot that leaves the corner, sweeps below the baseline and flicks up. If `ss11` is on as well, the wavy *z* is used. |
 | `dtls` | Dotless *i* and *j* under accents (engines apply it themselves) |
 | `ssty` | Script-size forms (engines apply it themselves) |
 
-![Default, hooked and wavy forms](docs/hooked.png)
+`ss10`, `ss11` and `ss12` carry through to sub- and superscripts and to bold italic, and can be
+combined freely.
+
+![Default, hooked, swash z and wavy z forms](docs/hooked.png)
 
 Inter's own features (`ss01`–`ss08`, `cv01`–`cv14`, `tnum`, `zero`, …) are still present for the
 upright letters and digits.

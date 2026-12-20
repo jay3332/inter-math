@@ -110,11 +110,13 @@ def build(B):
             B.map(u0 + i, name_in(key, cp, suffix))
         for i, cp in enumerate(GREEK_LC):
             B.map(l0 + i, name_in(key, cp, suffix))
-    # opt-in cursive forms: hooked italics (ss10), wavy z (ss11)
+    # opt-in cursive forms: hooked italics (ss10), wavy z (ss11), swash z (ss12)
     B.feat_names["ss10"] = "Hooked math italics"
     B.feat_names["ss11"] = "Wavy z"
+    B.feat_names["ss12"] = "Swash z"
+    hooked = tuple(g for g in redesign.HOOKED if g != "z")
     for key, suffix in (("i", ".it"), ("bi", ".bi")):
-        for tag, variant, names in (("ss10", ".hk", redesign.HOOKED), ("ss11", ".wv", ("z",))):
+        for tag, variant, names in (("ss10", ".hk", hooked), ("ss12", ".hk", ("z",)), ("ss11", ".wv", ("z",))):
             for g in names:
                 if not B.has(g + suffix):
                     continue
@@ -123,7 +125,7 @@ def build(B):
                 B.slanted.add(new)
                 B.style_of[new] = (suffix, g)
                 B.feat[tag][g + suffix] = new
-        B.feat["ss11"]["z.hk" + suffix] = "z.wv" + suffix      # ss10 + ss11 together
+        B.feat["ss11"]["z.hk" + suffix] = "z.wv" + suffix      # ss11 + ss12 together: wavy wins
     # digamma (bold)
     B.map(0x1D7CA, imp("b", 0x3DC, ".bd"))
     B.map(0x1D7CB, imp("b", 0x3DD, ".bd"))

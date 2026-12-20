@@ -6,6 +6,7 @@
 \setmainfont{Inter}[Path=vendor/inter/extras/otf/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic]
 \setmathfont{InterMath-Regular.otf}[Path=dist/]
 \setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={9,10},version=alt]
+\setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={10,12},version=swash]
 \setmathfont{InterMath-Regular.otf}[Path=dist/,StylisticSet={10,11},version=wavy]
 \setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
 \begin{document}
@@ -29,6 +30,9 @@ $\sum_{k=1}^n k^2$, $\int_0^1 f(x)\,dx$, $\lim_{n\to\infty} a_n$, $\sqrt{x^2+y^2
 \mathversion{alt}
 Stylistic sets 9 (upright integrals) and 10 (hooked italics): $\int_0^1 f$, $v=\nu t$, $x_i^2+z_{uv}$, $w=q_x+u^z$
 \[ \int_a^b f(x)\,dx \quad \oint_\gamma f \quad \iint_D g \quad \mathbfit{vwxizuq} \]
+\mathversion{swash}
+Stylistic sets 10 and 12 (swash z): $f(z)=az^2+bz+c$, $z=x+iy$, $x_i^2+z_{uv}+u^z$, $\zeta(z)$, $\mathbfit{z}$
+
 \mathversion{wavy}
 Stylistic sets 10 and 11 (wavy z): $f(z)=az^2+bz+c$, $z=x+iy$, $x_i^2+z_{uv}+u^z$, $\zeta(z)$, $\mathbfit{z}$
 \end{document}

@@ -9,9 +9,10 @@ the script-size variants):
 * upsilon  - Inter's upsilon is a u without its stem; here it gains an entry flag at the top left.
 * ell      - Inter's looped U+2113, set on the italic angle like the variables around it.
 
-Opt-in (stylistic set 10, "Hooked math italics"): entry/exit hooks on italic v w x i u q and a
-swash foot on z, for a more cursive math italic.  (Inter's t already ends in such a hook.)
-Stylistic set 11 ("Wavy z") gives the z a wavy top stroke as well.
+Opt-in (stylistic set 10, "Hooked math italics"): entry/exit hooks on italic v w x i u q, for a
+more cursive math italic.  (Inter's t already ends in such a hook.)  The z has two cursive forms of
+its own: stylistic set 12 ("Swash z"), a foot that sweeps below the baseline, and stylistic set 11
+("Wavy z"), a wavy top stroke and foot.
 
 All edits are made on un-slanted outlines (so stems are vertical) and slanted back afterwards.
 """

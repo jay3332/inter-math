@@ -77,7 +77,7 @@ for ch in "∑∫⋃":
 
 # 5. features
 tags = {r.FeatureTag for r in font["GSUB"].table.FeatureList.FeatureRecord}
-for tag in ("ssty", "dtls", "ss09", "ss10", "ss11"):
+for tag in ("ssty", "dtls", "ss09", "ss10", "ss11", "ss12"):
     check(tag in tags, "missing feature " + tag)
 scripts = {r.ScriptTag for r in font["GSUB"].table.ScriptList.ScriptRecord}
 check("math" in scripts, "no 'math' script in GSUB")
