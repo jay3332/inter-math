@@ -88,9 +88,10 @@ math font follows the formula.
 - **One stroke for all symbols.** Operators, relations and arrows are drawn on the axis of Inter's
   own + − = (583 units) with their stroke (166 units), so new symbols sit in line with the ones Inter
   already has. Inter's arrows and vertical bar are text-sized and were redrawn to math proportions.
-- **Growing without getting heavier.** Display-size ∑ ∏ are scaled from Inter Light, large delimiters
-  and radicals are redrawn at each size, so that big symbols keep the stroke of the text rather than
-  the stroke of a magnified glyph.
+- **Growing without getting heavier.** Display-size ∑ ∏ ∐ and the other big operators are drawn two
+  cap heights tall (about 1.5 em) and wider than their text-size forms, so that they hold their own
+  above a tall formula; large delimiters and radicals are redrawn at each size. All of them keep
+  a stroke close to that of the text rather than the stroke of a magnified glyph.
 - **Slanted integrals** are drawn natively (a sheared upright integral has pinched hooks). Advance
   widths and italic corrections place the upper limit after the top hook and tuck the lower limit in
   beside the stem.

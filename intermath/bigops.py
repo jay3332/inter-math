@@ -6,7 +6,8 @@ from .geom import BIG, curve, dot, hbar, line, rect, ring, vbar
 from .kit import cap, circled, cup, sqcup, vee, wedge_sym
 
 A = AXIS
-TEXT_H, DISP_H = 1760, 2640          # Inter's own summation is 1760 tall
+TEXT_H, DISP_H = 1760, 3000          # Inter's own summation is 1760 tall; display: two cap heights
+DISP_W = 212                         # stroke of the display-size operators
 CONN = 250
 
 
@@ -22,11 +23,33 @@ def build(B):
         B.vvar[name] = [name, name + ".dp"]
         B.extended.add(name + ".dp")
 
-    # --- sum, product, coproduct: display forms are Inter Light scaled 1.5 (stroke lands just above Regular)
-    K = 1.5
-    for name in ("summation", "product"):
-        sh = centred(light.shape(name).scale(K))
-        variant(name, sh, round(light.width(name) * K))
+    # --- sum, product, coproduct: display forms are drawn two cap heights tall and wider than the
+    # text glyphs (a scaled-up text glyph stays narrow and looks slight above a tall formula)
+    D_BAR, D_LEG, D_DIAG = 205, 228, 228
+    y0, y1 = A - DISP_H / 2, A + DISP_H / 2
+
+    def big_sum(W=2300):
+        ym = (y0 + y1) / 2
+        vo = (0.585 * W, ym)                             # where the two outer (left) edges meet
+        bands, tip = [], 0
+        for ya in (y1 - 0.93 * D_BAR, y0 + 0.93 * D_BAR):
+            a = (0, ya)
+            L = math.hypot(vo[0] - a[0], vo[1] - a[1])
+            ux, uy = (vo[0] - a[0]) / L, (vo[1] - a[1]) / L
+            nx, ny = (abs(uy), abs(ux)) if ya > ym else (abs(uy), -abs(ux))     # towards the right
+            c0 = (a[0] + nx * D_DIAG / 2 - ux * BIG / 4, a[1] + ny * D_DIAG / 2 - uy * BIG / 4)
+            c1 = (a[0] + nx * D_DIAG / 2 + ux * BIG / 4, a[1] + ny * D_DIAG / 2 + uy * BIG / 4)
+            half = rect(0, ym, BIG, y1) if ya > ym else rect(0, y0, BIG, ym)
+            bands.append(line(c0, c1, D_DIAG) & half)
+            tip = vo[0] + D_DIAG / abs(uy)
+        sh = (bands[0] | bands[1]) & rect(0, y0, tip - 38, y1)      # the point is cut, as in Inter
+        return sh | rect(0, y1 - D_BAR, 0.934 * W, y1) | rect(0, y0, W, y0 + D_BAR)
+
+    def big_prod(W=2200):
+        return rect(0, y1 - D_BAR, W, y1) | rect(0, y0, D_LEG, y1) | rect(W - D_LEG, y0, W, y1)
+
+    for name, sh, lsb, rsb in (("summation", big_sum(), 90, 120), ("product", big_prod(), 280, 280)):
+        variant(name, sh.t(lsb, 0), round(sh.bounds[2] + lsb + rsb))
     prod = B.shape("product")
     pb = prod.bounds
     B.add("uni2210", prod.flipy((pb[1] + pb[3]) / 2), B.width("product"), 0x2210)
@@ -43,11 +66,9 @@ def build(B):
     reg = B.src("r").ops("product")
     ys = sorted({round(y) for _, pts in reg for _, y in pts})
     xs = sorted({round(x) for _, pts in reg for x, _ in pts})
-    lys = sorted({round(y) for _, pts in light.ops("product") for _, y in pts})
-    lxs = sorted({round(x) for _, pts in light.ops("product") for x, _ in pts})
     for name, bottom in (("product", False), ("uni2210", True)):
         overhang(name, name + ".ob", ys[-1] - ys[-2], xs[1] - xs[0], bottom)
-        overhang(name + ".dp", name + ".ob.dp", (lys[-1] - lys[-2]) * K, (lxs[1] - lxs[0]) * K, bottom)
+        overhang(name + ".dp", name + ".ob.dp", D_BAR, D_LEG, bottom)
         B.vvar[name + ".ob"] = [name + ".ob", name + ".ob.dp"]
         B.extended.add(name + ".ob.dp")
     B.feat_names["ss13"] = "Product sign with overhanging bar"
@@ -56,7 +77,7 @@ def build(B):
     def nary(cp, draw, wd_text, lsb=170):
         """draw(x0, x1, y0, y1, w) -> shape."""
         name = B.uname(cp)
-        for suffix, h, w, k in (("", TEXT_H, 172, 1.0), (".dp", DISP_H, 198, 1.5)):
+        for suffix, h, w, k in (("", TEXT_H, 172, 1.0), (".dp", DISP_H, DISP_W, DISP_H / TEXT_H)):
             wd = wd_text * k
             l = lsb * (1 + (k - 1) * 0.6)
             sh = draw(l, l + wd, A - h / 2, A + h / 2, w)
