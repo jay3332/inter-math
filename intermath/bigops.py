@@ -34,7 +34,7 @@ def build(B):
 
     # --- opt-in (ss13): the bar of the product / coproduct overhangs the legs a little on both sides
     def overhang(name, alt, bar, leg, bottom):
-        sh, e = B.shape(name), round(0.4 * leg)
+        sh, e = B.shape(name), round(0.55 * leg)
         x0, y0, x1, y1 = sh.bounds
         ext = rect(x0 - e, y0, x1 + e, y0 + bar) if bottom else rect(x0 - e, y1 - bar, x1 + e, y1)
         B.add(alt, (sh | ext).t(e, 0), B.width(name) + 2 * e)   # side bearings stay as they were
