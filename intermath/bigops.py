@@ -1,0 +1,201 @@
+"""Large (n-ary) operators: text-size glyphs plus display-size variants; integrals also stretch."""
+from .core import AXIS
+import math
+
+from .geom import BIG, curve, dot, hbar, line, rect, ring, vbar
+from .kit import cap, circled, cup, sqcup, vee, wedge_sym
+
+A = AXIS
+TEXT_H, DISP_H = 1760, 2640          # Inter's own summation is 1760 tall
+CONN = 250
+
+
+def build(B):
+    light, xlight = B.src("l"), B.src("xl")
+
+    def centred(sh, cy=A):
+        b = sh.bounds
+        return sh.t(0, cy - (b[1] + b[3]) / 2)
+
+    def variant(name, sh, adv):
+        B.add(name + ".dp", sh, adv)
+        B.vvar[name] = [name, name + ".dp"]
+        B.extended.add(name + ".dp")
+
+    # --- sum, product, coproduct: display forms are Inter Light scaled 1.5 (stroke lands just above Regular)
+    K = 1.5
+    for name in ("summation", "product"):
+        sh = centred(light.shape(name).scale(K))
+        variant(name, sh, round(light.width(name) * K))
+    prod = B.shape("product")
+    pb = prod.bounds
+    B.add("uni2210", prod.flipy((pb[1] + pb[3]) / 2), B.width("product"), 0x2210)
+    variant("uni2210", B.shape("product.dp").flipy(A), B.width("product.dp"))
+
+    # --- drawn n-ary operators ------------------------------------------------
+    def nary(cp, draw, wd_text, lsb=170):
+        """draw(x0, x1, y0, y1, w) -> shape."""
+        name = B.uname(cp)
+        for suffix, h, w, k in (("", TEXT_H, 172, 1.0), (".dp", DISP_H, 198, 1.5)):
+            wd = wd_text * k
+            l = lsb * (1 + (k - 1) * 0.6)
+            sh = draw(l, l + wd, A - h / 2, A + h / 2, w)
+            adv = round(wd + 2 * l)
+            if suffix:
+                variant(name, sh, adv)
+            else:
+                B.add(name, sh, adv, cp)
+
+    def bigcirc(inner):
+        def draw(x0, x1, y0, y1, w):
+            r = (x1 - x0) / 2
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            return circled(inner(cx, cy, r, w), r, w, cx, cy)
+        return draw
+
+    W = 1360
+    nary(0x22C3, lambda x0, x1, y0, y1, w: cup(x0, x1, y0, y1, w), W)
+    nary(0x22C2, lambda x0, x1, y0, y1, w: cap(x0, x1, y0, y1, w), W)
+    nary(0x2A06, lambda x0, x1, y0, y1, w: sqcup(x0, x1, y0, y1, w), W)
+    nary(0x2A05, lambda x0, x1, y0, y1, w: sqcup(x0, x1, y0, y1, w).flipy((y0 + y1) / 2), W)
+    nary(0x22C1, lambda x0, x1, y0, y1, w: vee(x0, x1, y0, y1, w * 1.06, w * 0.38), W + 60)
+    nary(0x22C0, lambda x0, x1, y0, y1, w: wedge_sym(x0, x1, y0, y1, w * 1.06, w * 0.38), W + 60)
+    def uplus(x0, x1, y0, y1, w):
+        cx = (x0 + x1) / 2
+        arm = (x1 - x0) * 0.21
+        cy = y0 + (y1 - y0) * 0.55
+        return cup(x0, x1, y0, y1, w) | hbar(cx - arm, cx + arm, cy, w * 0.9) | vbar(cx, cy - arm, cy + arm, w * 0.9)
+    nary(0x2A04, uplus, W)
+    nary(0x2A03, lambda x0, x1, y0, y1, w: cup(x0, x1, y0, y1, w) | dot((x0 + x1) / 2, y0 + (y1 - y0) * 0.55, w * 0.85), W)
+    D = TEXT_H
+    nary(0x2A01, bigcirc(lambda cx, cy, r, w: hbar(cx - r, cx + r, cy, w) | vbar(cx, cy - r, cy + r, w)), D)
+    nary(0x2A02, bigcirc(lambda cx, cy, r, w: (hbar(cx - r, cx + r, cy, w) | vbar(cx, cy - r, cy + r, w)).rot(45, (cx, cy))), D)
+    nary(0x2A00, bigcirc(lambda cx, cy, r, w: dot(cx, cy, w * 1.05)), D)
+    def bigtimes(x0, x1, y0, y1, w):
+        return (line((x0, y0), (x1, y1), w, "v") | line((x0, y1), (x1, y0), w, "v")) & rect(x0, y0, x1, y1)
+    nary(0x2A09, bigtimes, 1300)
+
+    # --- integrals ------------------------------------------------------------------
+    # Default: a slanted integral drawn natively (a sheared upright glyph has pinched hooks).
+    # Upright set (stylistic set 9): Inter's own glyph at text size, Inter ExtraLight x2 for display.
+    T_INT = 0.21                     # slant, about 12 degrees
+
+    def slanted_one(H, cy, w=180, wh=168):
+        """One slanted integral of height H centred on (0, cy); stem through the centre."""
+        th = math.atan(T_INT)
+        s, c = math.sin(th), math.cos(th)
+        R = 60 + 0.105 * H           # hook radius
+        e = 80 + 0.03 * H            # terminal run
+        qy = H / 2 - wh / 2          # hook apex (centre line), relative to the centre
+        py = qy - R * (1 - s)        # where the stem ends and the hook starts
+        px = T_INT * py
+        qx = px + R * c
+        k = 4 / 3 * math.tan((math.pi / 2 - th) / 4) * R
+        P, Q = (px, py), (qx, qy)
+        E = (qx + e, qy - 0.1 * e)
+        hook = curve([(P, (px + s * k, py + c * k), (qx - k, qy), Q),
+                      (Q, (qx + e * 0.45, qy), (qx + e * 0.8, qy - 0.045 * e), E)], w * c, wh)
+        stem = line((-px, -py), P, w * c)
+        top = hook | stem
+        return (top | top.rot(180)).t(0, cy), (px, py, R)
+
+    def stem_right(H, y, w=180):
+        """Right edge of the slanted stem at height y (relative to the centre)."""
+        return T_INT * y + w / 2
+
+    KI = 2.0
+    base = B.shape("integral")
+    bw = B.width("integral")
+    disp = centred(xlight.shape("integral").scale(KI))
+    dw = xlight.width("integral") * KI
+    IC_T, IC_D = 250, 540            # upright: how far a subscript tucks under the top hook
+    H_T = base.bounds[3] - base.bounds[1]
+    CY_T = (base.bounds[3] + base.bounds[1]) / 2
+    H_D = disp.bounds[3] - disp.bounds[1]
+    SIZES = [("", H_T, CY_T), (".dp", H_D, A)]
+    EXTRA = [(".dp2", 5600, A), (".dp3", 7200, A)]      # plain integral only
+
+    def decorate(sh, n, H, cy, contour, bar):
+        b = sh.bounds
+        cx = (b[0] + b[2]) / 2
+        text = H < 3000
+        if contour:
+            ry = 100 + 0.073 * H
+            sh = sh | ring(cx, cy, ry + (n - 1) * (240 + 0.126 * H) * 0.42, ry, 140 if text else 180)
+        if bar:
+            half = 100 + 0.112 * H
+            sh = sh | hbar(cx - half, cx + half, cy, 150 if text else 180)
+        return sh
+
+    def integral(cp, n=1, contour=False, bar=False):
+        name = B.cmap.get(cp) if cp == 0x222B else B.uname(cp)
+        # -- slanted (default)
+        names = []
+        for sfx, H, cy in SIZES + (EXTRA if (n == 1 and not contour and not bar) else []):
+            one, _ = slanted_one(H, cy)
+            step = 240 + 0.126 * H
+            sh = one
+            for i in range(1, n):
+                sh = sh | one.t(step * i, 0)
+            sh = decorate(sh, n, H, cy, contour, bar)
+            shift = 50 + 0.01 * H - sh.bounds[0]
+            sh = sh.t(shift, 0)
+            # advance covers the whole glyph (superscripts sit after the top hook);
+            # the italic correction pulls subscripts back in beside the lower stem
+            y_sub = min(-H / 2 + 950, 0)
+            sub_x = shift + step * (n - 1) + stem_right(H, y_sub) + 70
+            adv = round(shift + step * (n - 1) + one.bounds[2] + 40)
+            ic = round(adv - sub_x)
+            B.add(name + sfx, sh, adv, cp if not sfx else None)
+            B.italic[name + sfx] = ic
+            if sfx:
+                B.extended.add(name + sfx)
+            names.append(name + sfx)
+        B.vvar[name] = names
+        # -- upright (ss09)
+        def make(one, step, lsb_fix, H, cy):
+            sh = one
+            for i in range(1, n):
+                sh = sh | one.t(step * i, 0)
+            sh = decorate(sh, n, H, cy, contour, bar)
+            shift = max(0, lsb_fix - sh.bounds[0])
+            return sh.t(shift, 0), shift
+        up = name + ".up"
+        sh_t, sft = make(base, 500, 60, H_T, CY_T)
+        sh_d, sfd = make(disp, 760, 80, H_D, A)
+        adv_d = round(dw + 760 * (n - 1) + sfd)
+        B.add(up, sh_t, round(bw + 500 * (n - 1) + sft))
+        B.add(up + ".dp", sh_d, adv_d)
+        B.vvar[up] = [up, up + ".dp"]
+        B.extended.add(up + ".dp")
+        B.italic[up] = IC_T
+        B.italic[up + ".dp"] = IC_D
+        B.feat["ss09"][name] = up
+        B.feat["ss09"][name + ".dp"] = up + ".dp"
+        return up, sh_d, adv_d
+
+    B.feat_names["ss09"] = "Upright integrals"
+    name, sh_d, adv_d = integral(0x222B)
+    integral(0x222C, 2)
+    integral(0x222D, 3)
+    integral(0x2A0C, 4)
+    integral(0x222E, 1, contour=True)
+    integral(0x222F, 2, contour=True)
+    integral(0x2230, 3, contour=True)
+    integral(0x2A0D, 1, bar=True)
+
+    # extensible upright integral: hooks + straight stem cut from the display glyph
+    db = sh_d.bounds
+    cut_hi, cut_lo = A + 700, A - 700
+    top = (sh_d & rect(-BIG, cut_hi - CONN, BIG, BIG))
+    bot = (sh_d & rect(-BIG, -BIG, BIG, cut_lo + CONN))
+    ext = (sh_d & rect(-BIG, A - 250, BIG, A + 250))
+    B.add("integral.top", top.t(0, -(cut_hi - CONN)), adv_d)
+    B.add("integral.bot", bot.t(0, -bot.bounds[1]), adv_d)
+    B.add("integral.ext", ext.t(0, -(A - 250)), adv_d)
+    B.vasm["integral.up"] = ([("integral.bot", False, 0, CONN), ("integral.ext", True, CONN, CONN), ("integral.top", False, CONN, 0)], IC_D)
+    for n in ("integral.top", "integral.bot", "integral.ext"):
+        B.italic[n] = IC_D
+    B.map(0x2320, "integral.top")
+    B.map(0x2321, "integral.bot")
+    B.map(0x23AE, "integral.ext")

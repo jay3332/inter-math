@@ -1,0 +1,138 @@
+# Inter Math
+
+An OpenType math font for the [Inter](https://github.com/rsms/inter) typeface, in the way Fira Math
+accompanies Fira Sans: math alphabets, operators, relations, arrows, extensible delimiters, big
+operators and a full `MATH` table, drawn to Inter's metrics and stroke weights.
+
+![Lowercase math alphabets](docs/lowercase.png)
+
+The built fonts are in [`dist/`](dist): `InterMath-Regular.otf` for TeX, Typst and desktop use,
+`InterMath-Regular.woff2` for the web.
+
+## Using it
+
+**LaTeX** (LuaLaTeX or XeLaTeX, `unicode-math`)
+
+```latex
+\usepackage{unicode-math}
+\setmainfont{Inter}
+\setmathfont{InterMath-Regular.otf}
+% options: \setmathfont{InterMath-Regular.otf}[StylisticSet={9,10}]
+```
+
+**Typst**
+
+```typst
+#set text(font: "Inter")
+#show math.equation: set text(font: "Inter Math")
+// options: #show math.equation: set text(font: "Inter Math", stylistic-set: (9, 10))
+```
+
+**Web (MathML)**
+
+```css
+@font-face { font-family: "Inter Math"; src: url("InterMath-Regular.woff2") format("woff2"); }
+math { font-family: "Inter Math"; }
+/* options: math { font-feature-settings: "ss09", "ss10"; } */
+```
+
+## What is in it
+
+| | |
+|---|---|
+| Math alphabets | Every Mathematical Alphanumeric Symbol (U+1D400–1D7FF) and the Letterlike Symbols they refer to: bold, italic, bold italic, sans-serif, script, bold script, Fraktur, double-struck, monospace; Latin, Greek and digits |
+| Symbols | About 230 relations, 110 arrows, the binary operators, quantifiers, angles, dots, turnstiles, invisible operators |
+| Delimiters | Parentheses, brackets, braces, bars, double and triple bars, floors, ceilings, angle and white brackets, slashes: five drawn sizes each (1.2 to 3 em), then an assembly of any height |
+| Radicals | Five sizes and an assembly, cube and fourth roots |
+| Big operators | Text and display sizes of ∑ ∏ ∐ ⋃ ⋂ ⨆ ⨅ ⋁ ⋀ ⨄ ⨃ ⨁ ⨂ ⨀ ⨉ and the integrals ∫ ∬ ∭ ⨌ ∮ ∯ ∰ ⨍ |
+| Accents | Positioned with top-accent attachment; wide hats, tildes, carons, bars and arrows; over/under braces, brackets and parentheses of any width |
+| Script sizes | `ssty` variants for letters, digits and primes, taken from heavier cuts so that sub- and superscripts keep the weight of the text around them |
+
+### Options (OpenType features)
+
+| Feature | Effect |
+|---|---|
+| `ss09` Upright integrals | The default integrals lean about 12°, as in most English-language textbooks. This set switches to upright integrals, which also stretch to any height. |
+| `ss10` Hooked math italics | Entry and exit hooks on italic *v w x i u q* and a curved foot on *z*, for a more cursive math italic. They carry through to sub- and superscripts and to bold italic. (Inter's *t* already ends in a hook.) |
+| `dtls` | Dotless *i* and *j* under accents (engines apply it themselves) |
+| `ssty` | Script-size forms (engines apply it themselves) |
+
+Inter's own features (`ss01`–`ss08`, `cv01`–`cv14`, `tnum`, `zero`, …) are still present for the
+upright letters and digits.
+
+## Design notes
+
+Inter is a text face; a formula asks different things of its letters. Where the two disagree, the
+math font follows the formula.
+
+- **Variables that must not be confused.** Math italic *l* has a tail and math italic *I* has serifs,
+  so that *l*, *I*, 1 and | are four different shapes. ν is redrawn with a plain left arm and a right
+  arm that bows outward and closes in at the top (Inter's ν is a *v* with a small flag); υ gains an
+  entry flag so that it is not a stemless *u*. ℓ is set on the italic angle. The sans-serif alphabet
+  slots keep Inter's plain forms.
+- **One stroke for all symbols.** Operators, relations and arrows are drawn on the axis of Inter's
+  own + − = (583 units) with their stroke (166 units), so new symbols sit in line with the ones Inter
+  already has. Inter's arrows and vertical bar are text-sized and were redrawn to math proportions.
+- **Growing without getting heavier.** Display-size ∑ ∏ are scaled from Inter Light, large delimiters
+  and radicals are redrawn at each size, so that big symbols keep the stroke of the text rather than
+  the stroke of a magnified glyph.
+- **Slanted integrals** are drawn natively (a sheared upright integral has pinched hooks). Advance
+  widths and italic corrections place the upper limit after the top hook and tuck the lower limit in
+  beside the stem.
+- **Calligraphic** (script) capitals and lowercase, regular and bold, are drawn for this font: a
+  monoline, slanted hand with Inter's stroke and terminals.
+- **Double-struck** letters and digits are derived from Inter's own outlines.
+- **Monospace** letters and digits come from [Paper Mono](https://github.com/paper-design/paper-mono),
+  scaled to Inter's cap height. **Fraktur**, the Hebrew letterlike symbols, card suits, music signs
+  and the Maltese cross come from [Noto Sans Math](https://github.com/notofonts/math).
+
+## Building
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+python3 build.py
+```
+
+This writes `dist/InterMath-Regular.otf` and `.woff2`. `python3 build.py --draft` skips
+subroutinisation and the web font. The sources it reads are vendored in `vendor/` (Inter 4.1 static
+cuts, Noto Sans Math, Paper Mono).
+
+| Path | |
+|---|---|
+| `build.py` | Assembles the font: glyphs, `cmap`, `GSUB`, `MATH`, names |
+| `intermath/geom.py` | Shapes, boolean operations, stroking of lines and curves |
+| `intermath/core.py` | Constants measured from Inter, source cuts, the glyph builder |
+| `intermath/alphabets.py`, `redesign.py`, `script.py`, `bb.py` | Math alphabets and redrawn letters |
+| `intermath/operators.py`, `relations.py`, `arrows.py`, `misc.py` | Symbols |
+| `intermath/delimiters.py`, `bigops.py`, `accents.py` | Everything that grows |
+| `intermath/ssty.py`, `features.py`, `mathtable.py` | Script-size variants, `GSUB`, `MATH` |
+| `tests/` | `check.py` (coverage and table checks), LaTeX, Typst and MathML test documents |
+| `tools/sheet.py` | Contact sheets of glyphs for proofing |
+
+```bash
+python3 tests/check.py
+```
+
+## Status
+
+Version 1.000, one weight (Regular). Tested with LuaLaTeX and XeLaTeX (`unicode-math`), Typst 0.15
+and Chromium's MathML. Not tested in Microsoft Word or Firefox. The font is unhinted.
+
+Known limits:
+
+- XeLaTeX picks display-size operators before it applies font features, so with `ss09` it sets
+  upright integrals in text style but still uses the slanted ones in display style. LuaLaTeX and
+  Typst apply the set at every size.
+- In `unicode-math`, `\mathtt`, `\mathsf` and `\mathrm` take their letters from the text fonts by
+  default; `\symtt` (or the package option `mathtt=sym`) uses the font's own monospace alphabet.
+
+## License
+
+[SIL Open Font License 1.1](OFL.txt).
+
+Inter Math is a modified version of Inter, © 2016 The Inter Project Authors. It also contains glyphs
+from Noto Sans Math, © 2022 The Noto Project Authors, and Paper Mono, © 2025 The Paper Mono Project
+Authors, both under the same license. Their license files are kept in `vendor/`.
