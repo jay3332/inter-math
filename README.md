@@ -146,6 +146,7 @@ cuts, Noto Sans Math, Paper Mono).
 | `intermath/ssty.py`, `features.py`, `mathtable.py` | Script-size variants, `GSUB`, `MATH` |
 | `tests/` | `check.py` (coverage and table checks), LaTeX, Typst and MathML test documents |
 | `tools/sheet.py` | Contact sheets of glyphs for proofing |
+| `tools/docs.sh` | Re-renders the images in `docs/` from the built font (needs LuaLaTeX and `pdftoppm`) |
 
 ```bash
 python3 tests/check.py
