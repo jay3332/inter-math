@@ -110,6 +110,18 @@ def build(B):
     acc_arrow("uni20D0", 0x20D0, lambda a, b: single(a, b, tip="harp_up", **kw).flipx((a + b) / 2))
     acc_arrow("uni20EF", 0x20EF, right, below=True)
     acc_arrow("uni20EE", 0x20EE, left, below=True)
+    acc_arrow("uni20EC", 0x20EC, lambda a, b: single(a, b, tip="harp_dn", **kw), below=True)
+    acc_arrow("uni20ED", 0x20ED, lambda a, b: single(a, b, tip="harp_dn", **kw).flipx((a + b) / 2), below=True)
+
+    # tilde below, stretching like the one above
+    utils = []
+    for i, wd in enumerate(WIDTHS):
+        t = tilde(wd, 78 + 9 * i, 138 + 6 * i)
+        utils.append(t.t(0, -230 - t.bounds[3]))
+    t0 = tilde(600, 74, 134)
+    B.add("uni0330", t0.t(0, -230 - t0.bounds[3]), 0, 0x330, klass=3)
+    B.accent["uni0330"] = 300
+    wide("uni0330", utils)
 
     # horizontal braces, brackets, parentheses: the vertical fences laid on their side
     OVER_Y, UNDER_Y = 1380, -250
@@ -157,3 +169,9 @@ def build(B):
     horizontal(0x23DE, 0x23DF, brace, "braceleft", [".bot", ".ext", ".mid", ".ext2", ".top"])
     horizontal(0x23DC, 0x23DD, paren, "parenleft", [".bot", ".ext", ".top"])
     horizontal(0x23B4, 0x23B5, bracket, "bracketleft", [".bot", ".ext", ".top"])
+    # wide bridge above: the over-bracket as a combining mark
+    B.add("uni20E9", B.shape("uni23B4").t(-100, 0).scale(0.4, 1), 0, 0x20E9, klass=3)
+    B.accent["uni20E9"] = 372
+    B.hvar["uni20E9"] = ["uni20E9"] + B.hvar["uni23B4"]
+    B.hasm["uni20E9"] = B.hasm["uni23B4"]
+

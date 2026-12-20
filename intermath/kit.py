@@ -10,6 +10,20 @@ TRI_OFF = 385       # spacing for three stacked strokes (identical-to, congruent
 NEG_SLOPE = 0.401   # dx/dy of the slash in Inter's own not-equal sign
 DOT_R = 115         # radius of small dots (therefore, dotted relations ...)
 
+# Set and lattice symbols are larger than the arithmetic operators, as in other math fonts: Inter's own
+# + = < are about x-height tall, these reach four fifths of the cap height.
+SUB_X1 = 1296       # right end of the subset / element-of family (left end is OPL)
+SUB_H = 590         # its half height
+SUB_ADV = OPL + SUB_X1
+SUB_CX = SUB_ADV / 2
+LAT = (228, 1268, AXIS - 620, AXIS + 620)   # box of union, intersection, logical and / or
+LAT_ADV = LAT[0] + LAT[1]
+TIL_H = 380         # height of Inter's tilde
+TRI = (176, 1180, 540)    # x extent and half height of the triangle relations (normal subgroup); as tall as < and >
+STACK_GAP = 117     # clear space between a sign and the bar under it (as in Inter's own less-or-equal)
+BAR_PITCH = 282     # centre to centre distance of two bars under a sign
+CHEV = (206, 1150, 539)   # x extent and half height of a less-than / greater-than sign inside a stacked relation
+
 
 def bar(yc, x0=OPL, x1=OPR, w=SW):
     return hbar(x0, x1, yc, w)
@@ -55,7 +69,21 @@ def greater(x0=237, x1=1181, yc=AXIS, H=539, w=173, blunt=63):
     return less(x0, x1, yc, H, w, blunt).flipx((x0 + x1) / 2)
 
 
-def subset(x0=OPL, x1=1090, yc=AXIS, H=460, w=SW, mid=False):
+def slant_eq(x0=CHEV[0], x1=CHEV[1], H=CHEV[2], w=173, blunt=63, bars=1):
+    """Less-than over a bar (or two) parallel to its lower arm, centred on the axis.
+    Returns (shape, yc of the chevron); mirror it for greater-than, flip it for the bar-on-top forms."""
+    s = (H - blunt) / (x1 - x0)
+    k = math.sqrt(1 + s * s)
+    tv, gv, pv = SW * k, STACK_GAP * k, BAR_PITCH * k
+    yc = AXIS + (gv + (bars - 1) * pv + tv) / 2
+    sh = less(x0, x1, yc, H, w, blunt)
+    for i in range(bars):
+        yl = yc - blunt - gv - i * pv
+        sh = sh | poly([(x0, yl), (x1, yl - (H - blunt)), (x1, yl - (H - blunt) - tv), (x0, yl - tv)])
+    return sh, yc
+
+
+def subset(x0=OPL, x1=SUB_X1, yc=AXIS, H=SUB_H, w=SW, mid=False):
     """Subset / element-of: half ring on the left with straight arms."""
     r = H - w / 2
     cx = x0 + w / 2 + r
@@ -65,7 +93,7 @@ def subset(x0=OPL, x1=1090, yc=AXIS, H=460, w=SW, mid=False):
     return s
 
 
-def sqsubset(x0=OPL, x1=1090, yc=AXIS, H=460, w=SW):
+def sqsubset(x0=OPL, x1=SUB_X1, yc=AXIS, H=SUB_H, w=SW):
     return rect(x0, yc - H, x0 + w, yc + H) | rect(x0, yc + H - w, x1, yc + H) | rect(x0, yc - H, x1, yc - H + w)
 
 
@@ -82,6 +110,27 @@ def prec(x0=OPL, x1=1130, yc=AXIS, H=480, w=SW):
         segs.append(curve([(p0, c1, c2, p3)], w))
     s = (segs[0] | segs[1] | rect(x0 - 30, yc - w / 2, x0 + 60, yc + w / 2)) & rect(x0, yc - H, x1, yc + H)
     return s
+
+
+def understack(top, kind, H, tilde=None, x0=OPL, x1=SUB_X1, slashed=False, flip=False):
+    """A sign over one or two bars or tildes.  The sign keeps the size it has on its own (H is its
+    half height) and the whole is centred on the axis, so stacked relations are taller than plain ones.
+
+    top(x0, x1, yc, H) draws the sign; kind is "bar", "bars", "sim" or "approx"; tilde(yc) draws a
+    tilde of the right width when the kind needs one.  slashed adds the short stroke of the
+    'not equal' forms through the lower part; flip puts the bars on top instead."""
+    under, pitch, n, gap, ext = {"bar": (SW, 0, 1, STACK_GAP, 245), "bars": (SW, BAR_PITCH, 2, STACK_GAP, 345),
+                                 "sim": (TIL_H, 0, 1, 45, 290), "approx": (TIL_H, 340, 2, 45, 445)}[kind]
+    total = 2 * H + gap + under + (n - 1) * pitch
+    bottom = AXIS - total / 2
+    ys = [bottom + under / 2 + i * pitch for i in range(n)]
+    sh = top(x0, x1, ys[-1] + under / 2 + gap + H, H)
+    for y in ys:
+        sh = sh | (hbar(x0, x1, y, SW) if under == SW else tilde(y))
+    if slashed:
+        m = sum(ys) / n
+        sh = sh | slash(m - ext, m + ext, (x0 + x1) / 2, m, w=140)
+    return sh.flipy(AXIS) if flip else sh
 
 
 def cup(x0, x1, y0, y1, w=SW):

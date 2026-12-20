@@ -36,6 +36,14 @@ for cp in (0x210E, 0x212C, 0x2130, 0x2131, 0x210B, 0x2110, 0x2112, 0x2133, 0x211
            0x212D, 0x210C, 0x2111, 0x211C, 0x2128, 0x2102, 0x210D, 0x2115, 0x2119, 0x211A, 0x211D, 0x2124, 0x2113):
     check(cp in cmap, "missing letterlike U+%04X" % cp)
 
+# 1b. every symbol unicode-math can ask for (the two stretchy Arabic operators are out of scope)
+SKIP = {0x1EEF0, 0x1EEF1}
+table = [line.split() for line in open(os.path.join(ROOT, "tests", "unicode-math-symbols.txt")) if not line.startswith("#")]
+absent = [(cp, name) for cp, name in ((int(a, 16), b) for a, b in table) if cp not in cmap and cp not in SKIP]
+check(not absent, "%d unicode-math symbols missing: %s" % (len(absent), " ".join("%04X" % cp for cp, _ in absent[:40])))
+empty = [cp for cp in (int(a, 16) for a, _ in table) if cp in cmap and cp > 0x2064 and bounds(cmap[cp]) is None]
+check(not empty, "symbols with no outline: " + " ".join("%04X" % cp for cp in empty[:40]))
+
 # 2. the symbols every engine reaches for
 CORE = ("+−×÷±∓=≠<>≤≥≪≫≈≡∼≃≅∝∈∉∋⊂⊃⊆⊇∪∩∖∅∀∃∄¬∧∨⊕⊗⊙∘∙⋅∗∞∂∇√∛∜∑∏∐∫∬∭∮∯∰"
         "←→↑↓↔↕⇐⇒⇑⇓⇔↦⟵⟶⟷⟸⟹⟺⟼↪↩↠⇀↼⌈⌉⌊⌋⟨⟩⟦⟧‖∣∥∦′″‴ℏℓ℘ℵ⊥⊤⊢⊣⊨⋮⋯⋰⋱∴∵⋃⋂⨁⨂⨀⨆⋁⋀⏞⏟⏜⏝⎴⎵")

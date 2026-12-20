@@ -15,7 +15,7 @@ from intermath.core import ROOT, Builder
 VERSION = "1.000"
 FAMILY = "Inter Math"
 PSNAME = "InterMath-Regular"
-MODULES = ("bb", "script", "operators", "relations", "arrows", "delimiters", "bigops", "accents", "misc", "ssty")
+MODULES = ("bb", "script", "operators", "relations", "arrows", "arrows2", "delimiters", "bigops", "supops", "accents", "misc", "miscmath", "shapes", "extras", "ssty")
 
 
 def metadata(B, tt):

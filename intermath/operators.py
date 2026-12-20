@@ -1,7 +1,7 @@
 """Binary operators, sized and centred like Inter's own + − × ÷."""
 from .core import AXIS, OPW, SW
 from .geom import BIG, arc, dot, ellipse, hbar, line, poly, polyline, rect, ring, vbar
-from .kit import (CX, DOT_R, boxed, cap, centre_on, circled, cup, diamond, sqcup, star, triangle, vee, wedge_sym)
+from .kit import (CX, DOT_R, LAT, LAT_ADV, TRI, boxed, cap, centre_on, circled, cup, diamond, sqcup, star, triangle, vee, wedge_sym)
 
 A = AXIS
 
@@ -70,8 +70,8 @@ def build(B):
     box(0x22A1, dot(c, A, 135))
 
     # lattice / set operators
-    x0, x1, y0, y1 = 228, 1128, A - 545, A + 545
-    adv = x0 + x1
+    x0, x1, y0, y1 = LAT
+    adv = LAT_ADV
     op(0x2228, vee(x0, x1, y0, y1), adv)
     op(0x2227, wedge_sym(x0, x1, y0, y1), adv)
     op(0x222A, cup(x0, x1, y0, y1), adv)
@@ -79,21 +79,21 @@ def build(B):
     op(0x2294, sqcup(x0, x1, y0, y1), adv)
     op(0x2293, sqcup(x0, x1, y0, y1).flipy(A), adv)
     cm = (x0 + x1) / 2
-    op(0x228E, cup(x0, x1, y0, y1) | hbar(cm - 225, cm + 225, A + 100, 140) | vbar(cm, A + 100 - 225, A + 100 + 225, 140), adv)
-    op(0x228D, cup(x0, x1, y0, y1) | dot(cm, A + 100, DOT_R), adv)
+    op(0x228E, cup(x0, x1, y0, y1) | hbar(cm - 260, cm + 260, A + 110, 140) | vbar(cm, A + 110 - 260, A + 110 + 260, 140), adv)
+    op(0x228D, cup(x0, x1, y0, y1) | dot(cm, A + 110, DOT_R), adv)
     # double cup / cap
-    inner = cup(x0 + 290, x1 - 290, y0 + 290, y1, 150)
+    inner = cup(x0 + 300, x1 - 300, y0 + 300, y1, 150)
     op(0x22D3, cup(x0 - 40, x1 + 40, y0, y1, 150) | inner, adv)
     op(0x22D2, (cup(x0 - 40, x1 + 40, y0, y1, 150) | inner).flipy(A), adv)
     # xor, nand, nor
-    ub = hbar(x0, x1, y0 + SW / 2 - 150, SW)
-    ob = hbar(x0, x1, y1 - SW / 2 + 150, SW)
-    op(0x22BB, vee(x0, x1, y0 + 170, y1 + 60) | ub, adv)
-    op(0x22BC, wedge_sym(x0, x1, y0 - 60, y1 - 170) | ob, adv)
-    op(0x22BD, vee(x0, x1, y0 - 60, y1 - 170) | ob, adv)
+    lift = (117 + SW) / 2                    # full-size sign and a bar, the whole centred on the axis
+    xor = vee(x0, x1, y0, y1).t(0, lift) | hbar(x0, x1, y0 - lift + SW / 2, SW)
+    op(0x22BB, xor, adv)
+    op(0x22BC, wedge_sym(x0, x1, y0, y1).t(0, -lift) | hbar(x0, x1, y1 + lift - SW / 2, SW), adv)
+    op(0x22BD, vee(x0, x1, y0, y1).t(0, -lift) | hbar(x0, x1, y1 + lift - SW / 2, SW), adv)
     # curly vee / wedge
     from .kit import prec
-    cv = prec(0, 1090, 0, 450).rot(90).t(cm, y0)        # opens upward
+    cv = prec(0, y1 - y0, 0, (x1 - x0) / 2).rot(90).t(cm, y0)        # opens upward
     op(0x22CE, cv, adv)
     op(0x22CF, cv.flipy(A), adv)
 
@@ -112,10 +112,11 @@ def build(B):
     op(0x2A3F, rect(250, A - 440, 1105, A - 440 + SW) | vbar(250 + 90, A - 440, A + 440, 172) | vbar(1105 - 90, A - 440, A + 440, 172))
 
     # triangles used as operators / relations
-    tl = triangle(226, 1100, A - 470, A + 470, 150, "left")
+    tl = triangle(TRI[0], TRI[1], A - TRI[2], A + TRI[2], 150, "left")
     op(0x22B2, tl)
-    op(0x22B3, tl.flipx(677.5 - 14.5 + 0.5 * 0))
-    tls = triangle(226, 1100, A - 390 + 130, A + 390 + 130, 150, "left")
-    ubar = hbar(226, 1100, A - 470 + 20, SW)
+    op(0x22B3, tl.flipx((TRI[0] + TRI[1]) / 2))
+    lift = (117 + SW) / 2                     # full-size triangle over a bar, the whole centred on the axis
+    tls = tl.t(0, lift)
+    ubar = hbar(TRI[0], TRI[1], A - TRI[2] - lift + SW / 2, SW)
     op(0x22B4, tls | ubar)
-    op(0x22B5, (tls | ubar).flipx(663))
+    op(0x22B5, (tls | ubar).flipx((TRI[0] + TRI[1]) / 2))

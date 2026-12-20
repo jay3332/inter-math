@@ -1,8 +1,8 @@
 """Relations: equalities, orderings, set relations, turnstiles, dots."""
 from .core import AXIS, OPL, OPR, OPW, SW
 from .geom import BIG, arc, curve, dot, hbar, line, poly, rect, ring, vbar
-from .kit import (CX, DOT_R, EQ_OFF, TRI_OFF, bar, centre_on, equals, greater, less, negate, prec, slash, sqsubset,
-                  subset, triangle, vnegate)
+from .kit import (BAR_PITCH, CHEV, CX, DOT_R, EQ_OFF, SUB_ADV, SUB_CX, SUB_H, SUB_X1, TRI_OFF, bar, centre_on, equals, greater, less, negate, prec,
+                  slant_eq, slash, sqsubset, STACK_GAP, subset, triangle, understack, vnegate)
 
 A = AXIS
 
@@ -103,21 +103,31 @@ def build(B):
     lt, gt = B.shape("less"), B.shape("greater")
     rel(0x226E, negate(lt, 660))
     rel(0x226F, negate(gt, 695))
-    le, ge = B.shape("lessequal"), B.shape("greaterequal")
+    # Stacked forms: the sign keeps its full size and the bar or tilde goes underneath, so the whole
+    # is taller than the plain sign (the convention of math fonts, not of Inter's own text glyphs).
+    CX0, CX1, CH = CHEV
+    Lf = lambda x0, x1, yc, H: less(x0, x1, yc, H, 173, 63)
+    Gf = lambda x0, x1, yc, H: greater(x0, x1, yc, H, 173, 63)
+    Pf = lambda x0, x1, yc, H: prec(x0, x1, yc, H)
+    Sf = lambda x0, x1, yc, H: prec(x0, x1, yc, H).flipx((x0 + x1) / 2)
+    PH = 480
+    ost = lambda f, kind, H=CH, **kw: understack(f, kind, H, tilde, x0=CX0, x1=CX1, **kw)
+    def both(cl, cr, fl, fr, kind, H=CH, **kw):
+        x0, x1 = (CX0, CX1) if H == CH else (OPL, OPR)       # chevrons / precedes keep their own widths
+        rel(cl, understack(fl, kind, H, tilde, x0=x0, x1=x1, **kw))
+        rel(cr, understack(fr, kind, H, tilde, x0=x0, x1=x1, **kw))
+    le, ge = ost(Lf, "bar"), ost(Gf, "bar")
+    B.add("lessequal", le, OPW)
+    B.add("greaterequal", ge, OPW)
     rel(0x2270, negate(le, CX))
     rel(0x2271, negate(ge, CX))
-    # compact chevron as in Inter's less-or-equal
-    lc = lambda yc, H=395, x0=206, x1=1150: less(x0, x1, yc, H, 170, 63)
-    gc = lambda yc, H=395, x0=206, x1=1150: greater(x0, x1, yc, H, 170, 63)
-    ub = lambda y: hbar(206, 1150, y, SW)
-    # over double bar
-    pair(0x2266, 0x2267, lc(845, 365) | ub(295) | ub(13))
-    pair(0x2268, 0x2269, lc(845, 365) | ub(295) | ub(13) | slash(-190, 500, CX, 154, w=140))
+    both(0x2266, 0x2267, Lf, Gf, "bars")
+    both(0x2268, 0x2269, Lf, Gf, "bars", slashed=True)
+    both(0x2A87, 0x2A88, Lf, Gf, "bar", slashed=True)
     # slanted equal
-    sl = (1143 - 810) / 944
-    slbar = poly([(206, 683 - 285), (1150, 352 - 285), (1150, 352 - 285 + 172), (206, 683 - 285 + 172)])
-    pair(0x2A7D, 0x2A7E, lc(748).t(0, 100) | slbar.t(0, 100 - 60))
-    pair(0x2A87, 0x2A88, lc(748) | ub(153) | slash(-90, 400, CX, 153, w=140))
+    se, _ = slant_eq()
+    pair(0x2A7D, 0x2A7E, se)
+    pair(0x2A95, 0x2A96, se.flipy(A))
     # much less / very much less
     w2 = OPW + 430
     ch = lambda dx: less(174 + dx, 1118 + dx, A, 539, 173, 63)
@@ -128,95 +138,96 @@ def build(B):
     rel(0x22D9, (ch(0) | ch(400) | ch(800)).flipx(w3 / 2), w3)
     # dotted
     pair(0x22D6, 0x22D7, lt.t(0, 0) | dot(800, A, DOT_R + 10))
-    # less over tilde / approx
-    pair(0x2272, 0x2273, lc(815, 380) | tilde(130))
-    rel(0x2274, negate(lc(815, 380) | tilde(130), CX))
-    rel(0x2275, negate(gc(815, 380) | tilde(130), CX))
-    pair(0x2A85, 0x2A86, lc(900, 360) | tilde(300) | tilde(-80))
-    pair(0x2A89, 0x2A8A, lc(900, 360) | tilde(300) | tilde(-80) | slash(-330, 560, CX, 110, w=140))
-    pair(0x22E6, 0x22E7, lc(815, 380) | tilde(130) | slash(-160, 420, CX, 130, w=140))
-    # less-greater stacks
-    small = lambda f, yc: f(yc, 300)
-    rel(0x2276, small(lc, 930) | small(gc, 236))
-    rel(0x2277, small(gc, 930) | small(lc, 236))
-    rel(0x2278, negate(small(lc, 930) | small(gc, 236), CX))
-    rel(0x2279, negate(small(gc, 930) | small(lc, 236), CX))
-    rel(0x22DA, small(lc, 1090) | ub(A) | small(gc, 76))
-    rel(0x22DB, small(gc, 1090) | ub(A) | small(lc, 76))
-    rel(0x2A8B, small(lc, 1240) | ub(A + 200) | ub(A - 200) | small(gc, -74))
-    rel(0x2A8C, small(gc, 1240) | ub(A + 200) | ub(A - 200) | small(lc, -74))
+    # less over tilde / approx (the tilde is not mirrored in the greater-than forms)
+    both(0x2272, 0x2273, Lf, Gf, "sim")
+    rel(0x2274, negate(ost(Lf, "sim"), CX))
+    rel(0x2275, negate(ost(Gf, "sim"), CX))
+    both(0x2A85, 0x2A86, Lf, Gf, "approx")
+    both(0x2A89, 0x2A8A, Lf, Gf, "approx", slashed=True)
+    both(0x22E6, 0x22E7, Lf, Gf, "sim", slashed=True)
+    # less-greater stacks: two signs share the height, so each is drawn at three quarters
+    SH, SG = 400, 50
+    lc = lambda yc: less(CX0, CX1, yc, SH, 170, 63)
+    gc = lambda yc: greater(CX0, CX1, yc, SH, 170, 63)
+    ub = lambda y: hbar(CX0, CX1, y, SW)
+    d1 = SH + SG
+    lg, gl = lc(A + d1) | gc(A - d1), gc(A + d1) | lc(A - d1)
+    rel(0x2276, lg)
+    rel(0x2277, gl)
+    rel(0x2278, negate(lg, CX))
+    rel(0x2279, negate(gl, CX))
+    d2 = SW / 2 + STACK_GAP + SH
+    rel(0x22DA, lc(A + d2) | ub(A) | gc(A - d2))
+    rel(0x22DB, gc(A + d2) | ub(A) | lc(A - d2))
+    d3 = BAR_PITCH / 2 + SW / 2 + STACK_GAP + SH
+    rel(0x2A8B, lc(A + d3) | ub(A + BAR_PITCH / 2) | ub(A - BAR_PITCH / 2) | gc(A - d3))
+    rel(0x2A8C, gc(A + d3) | ub(A + BAR_PITCH / 2) | ub(A - BAR_PITCH / 2) | lc(A - d3))
     # equal-or-less (bar on top)
-    pair(0x22DC, 0x22DD, lc(420) | ub(1060))
-    pair(0x2A95, 0x2A96, (lc(748) | slbar.t(0, -60)).flipy(606))
+    both(0x22DC, 0x22DD, Lf, Gf, "bar", flip=True)
 
     # --- precedes / succeeds -------------------------------------------------
     pr = prec()
     pair(0x227A, 0x227B, pr)
     rel(0x2280, negate(pr, CX))
     rel(0x2281, negate(pr.flipx(OPW / 2), CX))
-    pc = lambda yc, H=385: prec(206, 1150, yc, H)
     # curly equal: a second curved stroke under the sign
-    def curly_under(yc, H=385, drop=250):
-        whole = prec(206, 1150, yc, H)
-        lower = whole & rect(-BIG, -BIG, BIG, yc - 40)
-        return lower.t(0, -drop)
-    pair(0x227C, 0x227D, pc(790) | curly_under(790))
-    rel(0x22E0, negate(pc(790) | curly_under(790), CX))
-    rel(0x22E1, negate((pc(790) | curly_under(790)).flipx(OPW / 2), CX))
-    pair(0x22DE, 0x22DF, (pc(790) | curly_under(790)).flipy(606))
-    pair(0x2AAF, 0x2AB0, pc(748) | ub(153))
-    pair(0x2AB3, 0x2AB4, pc(845, 365) | ub(295) | ub(13))
-    pair(0x2AB5, 0x2AB6, pc(845, 365) | ub(295) | ub(13) | slash(-190, 500, CX, 154, w=140))
-    pair(0x2AB1, 0x2AB2, pc(748) | ub(153) | slash(-90, 400, CX, 153, w=140))
-    pair(0x227E, 0x227F, pc(815, 380) | tilde(130))
-    pair(0x2AB7, 0x2AB8, pc(900, 360) | tilde(300) | tilde(-80))
-    pair(0x2AB9, 0x2ABA, pc(900, 360) | tilde(300) | tilde(-80) | slash(-330, 560, CX, 110, w=140))
-    pair(0x22E8, 0x22E9, pc(815, 380) | tilde(130) | slash(-160, 420, CX, 130, w=140))
+    DROP = 250
+    whole = prec(OPL, OPR, A + DROP / 2, PH)
+    curly = whole | (whole & rect(-BIG, -BIG, BIG, A + DROP / 2 - 40)).t(0, -DROP)
+    pair(0x227C, 0x227D, curly)
+    rel(0x22E0, negate(curly, CX))
+    rel(0x22E1, negate(curly.flipx(OPW / 2), CX))
+    pair(0x22DE, 0x22DF, curly.flipy(A))
+    both(0x2AAF, 0x2AB0, Pf, Sf, "bar", PH)
+    both(0x2AB3, 0x2AB4, Pf, Sf, "bars", PH)
+    both(0x2AB5, 0x2AB6, Pf, Sf, "bars", PH, slashed=True)
+    both(0x2AB1, 0x2AB2, Pf, Sf, "bar", PH, slashed=True)
+    both(0x227E, 0x227F, Pf, Sf, "sim", PH)
+    both(0x2AB7, 0x2AB8, Pf, Sf, "approx", PH)
+    both(0x2AB9, 0x2ABA, Pf, Sf, "approx", PH, slashed=True)
+    both(0x22E8, 0x22E9, Pf, Sf, "sim", PH, slashed=True)
 
     # --- membership and subsets ------------------------------------------------
-    SX1 = 1100
-    SW_ADV = OPL + SX1
-    el = subset(OPL, SX1, A, 500, SW, mid=True)
-    B.add("uni2208", el, SW_ADV, 0x2208)
-    B.add("uni220B", el.flipx(SW_ADV / 2), SW_ADV, 0x220B)
-    B.add("uni2209", negate(el, SW_ADV / 2 + 30), SW_ADV, 0x2209)
-    B.add("uni220C", negate(el.flipx(SW_ADV / 2), SW_ADV / 2 - 30), SW_ADV, 0x220C)
+    SCX = SUB_CX
+    wide_tilde = lambda yc: til0.scale((SUB_X1 - OPL) / (til0.bounds[2] - til0.bounds[0]), 1, origin=(CX, 0)).t(SCX - CX, yc)
+    el = subset(mid=True)
+    B.add("uni2208", el, SUB_ADV, 0x2208)
+    B.add("uni220B", el.flipx(SCX), SUB_ADV, 0x220B)
+    B.add("uni2209", negate(el, SCX + 30), SUB_ADV, 0x2209)
+    B.add("uni220C", negate(el.flipx(SCX), SCX - 30), SUB_ADV, 0x220C)
     sm = subset(180, 820, A, 330, 150, mid=True)
     B.add("uni220A", sm, 1000, 0x220A)
     B.add("uni220D", sm.flipx(500), 1000, 0x220D)
-    sub = subset(OPL, SX1, A, 500)
-    def spair(cl, cr, sh, width=SW_ADV):
+    sub = subset()
+    def spair(cl, cr, sh, width=SUB_ADV):
         B.add(B.uname(cl), sh, width, cl)
         B.add(B.uname(cr), sh.flipx(width / 2), width, cr)
     spair(0x2282, 0x2283, sub)
-    B.add("uni2284", negate(sub, SW_ADV / 2 + 30), SW_ADV, 0x2284)
-    B.add("uni2285", negate(sub.flipx(SW_ADV / 2), SW_ADV / 2 - 30), SW_ADV, 0x2285)
-    sc = lambda yc, H=395, f=subset: f(OPL, SX1, yc, H)
-    sbar = lambda y: hbar(OPL, SX1, y, SW)
-    SCX = SW_ADV / 2
-    for f, base in ((subset, 0), (sqsubset, 1)):
-        s1 = sc(748, 395, f) | sbar(153)
-        s2 = sc(845, 365, f) | sbar(295) | sbar(13)
-        if f is subset:
-            spair(0x2286, 0x2287, s1)
-            B.add("uni2288", negate(s1, SCX + 20), SW_ADV, 0x2288)
-            B.add("uni2289", negate(s1.flipx(SCX), SCX - 20), SW_ADV, 0x2289)
-            spair(0x228A, 0x228B, s1 | slash(-90, 400, SCX, 153, w=140))
-            spair(0x2AC5, 0x2AC6, s2)
-            spair(0x2ACB, 0x2ACC, s2 | slash(-190, 500, SCX, 154, w=140))
-            spair(0x2AC7, 0x2AC8, sc(815, 380, f) | tilde(130).t(SCX - CX, 0) & rect(OPL, -BIG, SX1, BIG))
-            spair(0x2AC9, 0x2ACA, sc(900, 360, f) | (tilde(300) | tilde(-80)).t(SCX - CX, 0) & rect(OPL, -BIG, SX1, BIG))
-            spair(0x2ABD, 0x2ABE, sub | dot(SCX + 110, A, DOT_R))
-            spair(0x22D0, 0x22D1, subset(OPL, SX1, A, 520, 150) | subset(OPL + 290, SX1, A, 520 - 290, 150))
-        else:
-            spair(0x228F, 0x2290, sqsubset(OPL, SX1, A, 500))
-            spair(0x2291, 0x2292, s1)
-            B.add("uni22E2", negate(s1, SCX + 20), SW_ADV, 0x22E2)
-            B.add("uni22E3", negate(s1.flipx(SCX), SCX - 20), SW_ADV, 0x22E3)
-            spair(0x22E4, 0x22E5, s1 | slash(-90, 400, SCX, 153, w=140))
+    B.add("uni2284", negate(sub, SCX + 30), SUB_ADV, 0x2284)
+    B.add("uni2285", negate(sub.flipx(SCX), SCX - 30), SUB_ADV, 0x2285)
+    st = lambda f, kind, **kw: understack(f, kind, SUB_H, wide_tilde, **kw)
+    s1 = st(subset, "bar")
+    spair(0x2286, 0x2287, s1)
+    B.add("uni2288", negate(s1, SCX + 20), SUB_ADV, 0x2288)
+    B.add("uni2289", negate(s1.flipx(SCX), SCX - 20), SUB_ADV, 0x2289)
+    spair(0x228A, 0x228B, st(subset, "bar", slashed=True))
+    spair(0x2AC5, 0x2AC6, st(subset, "bars"))
+    spair(0x2ACB, 0x2ACC, st(subset, "bars", slashed=True))
+    sup = lambda x0, x1, yc, H: subset(x0, x1, yc, H).flipx((x0 + x1) / 2)
+    for cl, cr, kind in ((0x2AC7, 0x2AC8, "sim"), (0x2AC9, 0x2ACA, "approx")):
+        B.add(B.uname(cl), st(subset, kind), SUB_ADV, cl)
+        B.add(B.uname(cr), st(sup, kind), SUB_ADV, cr)
+    spair(0x2ABD, 0x2ABE, sub | dot(SCX + 130, A, DOT_R))
+    spair(0x22D0, 0x22D1, subset(H=SUB_H + 20, w=150) | subset(OPL + 290, SUB_X1, A, SUB_H + 20 - 290, 150))
+    spair(0x228F, 0x2290, sqsubset())
+    q1 = st(sqsubset, "bar")
+    spair(0x2291, 0x2292, q1)
+    B.add("uni22E2", negate(q1, SCX + 20), SUB_ADV, 0x22E2)
+    B.add("uni22E3", negate(q1.flipx(SCX), SCX - 20), SUB_ADV, 0x22E3)
+    spair(0x22E4, 0x22E5, st(sqsubset, "bar", slashed=True))
 
     # --- turnstiles, perpendicular, parallels ----------------------------------
-    T0, T1, TH = 226, 1090, 500
+    T0, T1, TH = 226, 1190, SUB_H
     TADV = T0 + T1
     stem = lambda x: vbar(x, A - TH, A + TH, 172)
     hb = lambda x0, x1, y=A: hbar(x0, x1, y, SW)
@@ -235,7 +246,7 @@ def build(B):
     for cp, base in ((0x22AC, 0x22A2), (0x22AD, 0x22A8), (0x22AE, 0x22A9), (0x22AF, 0x22AB)):
         g = B.glyph(B.uname(base))
         b = g.bounds
-        rel(cp, g.shape | slash(A - 560, A + 560, (b[0] + b[2]) / 2 + 60, A), g.width)
+        rel(cp, g.shape | slash(A - TH - 70, A + TH + 70, (b[0] + b[2]) / 2 + 60, A), g.width)
     # divides, parallel (operator height, not delimiter height)
     VH = 620
     rel(0x2223, vbar(280, A - VH, A + VH, 160), 560)

@@ -47,6 +47,22 @@ def build(B):
         B.add(B.uname(cp), sh.flipy(CAP / 2).flipx(w / 2), w, cp)
     B.add("uni2143", r.shape("L").flipx(r.width("L") / 2), r.width("L"), 0x2143)
 
+    # primes: a tapered stroke leaning well past the italic angle, so that it cannot be taken for an
+    # apostrophe; multiple and reversed primes are built from the same stroke
+    P_Y0, P_Y1, P_LEAN, P_WB, P_WT, P_LSB, P_RSB, P_PITCH = 915, 1490, 215, 104, 216, 92, 64, 345
+    def prime_strokes(n, rev=False):
+        sh = None
+        for i in range(n):
+            xb = P_LSB + P_WB / 2 + i * P_PITCH
+            st = poly([(xb - P_WB / 2, P_Y0), (xb + P_WB / 2, P_Y0), (xb + P_LEAN + P_WT / 2, P_Y1), (xb + P_LEAN - P_WT / 2, P_Y1)])
+            sh = st if sh is None else sh | st
+        w = P_LSB + P_WB / 2 + (n - 1) * P_PITCH + P_LEAN + P_WT / 2 + P_RSB
+        return (sh.flipx(w / 2) if rev else sh), w
+    for cp, n, rev in ((0x2032, 1, False), (0x2033, 2, False), (0x2034, 3, False), (0x2057, 4, False),
+                       (0x2035, 1, True), (0x2036, 2, True), (0x2037, 3, True)):
+        sh, w = prime_strokes(n, rev)
+        B.add(B.cmap.get(cp) or B.uname(cp), sh, w, cp)
+
     # invisible operators and the medium mathematical space
     for cp in (0x2061, 0x2062, 0x2063, 0x2064):
         B.add(B.uname(cp), [], 0, cp)
@@ -71,7 +87,8 @@ def build(B):
     # donor glyphs from Noto Sans Math: Hebrew letterlike symbols, card suits, music signs, Maltese cross
     noto = B.src("noto")
     k = CAP / noto.tt["OS/2"].sCapHeight
-    for cp in (0x2135, 0x2136, 0x2137, 0x2138, 0x2660, 0x2661, 0x2662, 0x2663, 0x2664, 0x2665, 0x2666, 0x2667, 0x266D, 0x266E, 0x266F, 0x2720):
+    for cp in (0x2135, 0x2136, 0x2137, 0x2138, 0x2660, 0x2661, 0x2662, 0x2663, 0x2664, 0x2665, 0x2666, 0x2667, 0x266D, 0x266E, 0x266F, 0x2720,
+               0x2311, 0x237C, 0x23E7, 0x2621, 0x263B, 0x273D, 0x279B):
         g = noto.name(cp)
         if g is None:
             continue

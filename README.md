@@ -41,10 +41,11 @@ math { font-family: "Inter Math"; }
 | | |
 |---|---|
 | Math alphabets | Every Mathematical Alphanumeric Symbol (U+1D400–1D7FF) and the Letterlike Symbols they refer to: bold, italic, bold italic, sans-serif, script, bold script, Fraktur, double-struck, monospace; Latin, Greek and digits |
-| Symbols | About 230 relations, 110 arrows, the binary operators, quantifiers, angles, dots, turnstiles, invisible operators |
-| Delimiters | Parentheses, brackets, braces, bars, double and triple bars, floors, ceilings, angle and white brackets, slashes: five drawn sizes each (1.2 to 3 em), then an assembly of any height |
+| Symbols | Every symbol that LaTeX's `unicode-math` defines, 2,446 in all, apart from two stretchy Arabic operators: the Mathematical Operators and Supplemental Mathematical Operators blocks, Miscellaneous Mathematical Symbols A and B, the arrow blocks, geometric shapes, technical and letterlike symbols |
+| Delimiters | Parentheses, brackets, braces, bars, double and triple bars, floors, ceilings, angle and white brackets, slashes: five drawn sizes each (1.2 to 3 em), then, for all but the angle brackets, white brackets and slashes, an assembly of any height |
+| More fences | Z-notation and white brackets, bags, tortoise-shell brackets, moustaches, wiggly fences and the rest of the Unicode fences: five drawn sizes each |
 | Radicals | Five sizes and an assembly, cube and fourth roots |
-| Big operators | Text and display sizes of ∑ ∏ ∐ ⋃ ⋂ ⨆ ⨅ ⋁ ⋀ ⨄ ⨃ ⨁ ⨂ ⨀ ⨉ and the integrals ∫ ∬ ∭ ⨌ ∮ ∯ ∰ ⨍ |
+| Big operators | Text and display sizes of ∑ ∏ ∐ ⋃ ⋂ ⨆ ⨅ ⋁ ⋀ ⨄ ⨃ ⨁ ⨂ ⨀ ⨉ ⨇ ⨈ ⨊ ⨝ ⨞ ⨟ ⨠ ⨡ ⫼ ⫿ ⟘ ⟙ and of every integral in Unicode, from ∫ ∬ ∭ ⨌ ∮ ∯ ∰ to ⨍ ⨎ ⨏ ⨑ ⨖ ⨛ ⨜ |
 | Accents | Positioned with top-accent attachment; wide hats, tildes, carons, bars and arrows; over/under braces, brackets and parentheses of any width |
 | Script sizes | `ssty` variants for letters, digits and primes, taken from heavier cuts so that sub- and superscripts keep the weight of the text around them |
 
@@ -88,6 +89,19 @@ math font follows the formula.
 - **One stroke for all symbols.** Operators, relations and arrows are drawn on the axis of Inter's
   own + − = (583 units) with their stroke (166 units), so new symbols sit in line with the ones Inter
   already has. Inter's arrows and vertical bar are text-sized and were redrawn to math proportions.
+- **Sizes of signs.** + − × = < > are Inter's own, about an x-height tall, as in other sans-serif
+  math fonts. Set and logic signs (∈ ⊂ ∪ ∩ ∧ ∨ ⊢ ⊥) are larger, four fifths of the cap height.
+  A stacked relation keeps the sign at full size and adds the bar or tilde underneath, so ≤ ⊆ ≲ ⪯
+  are taller than < ⊂ ≺: the convention of math fonts, where Inter's text glyphs shrink the sign
+  to keep the height.
+- **Primes** are tapered strokes that lean 21°, about twice Inter's italic angle, so that *f*′ cannot be
+  read as *f* with an apostrophe.
+- **Geometric shapes** come in the size classes their math names carry (large, medium, small, very
+  small). Shapes a cap height tall stand on the baseline; smaller ones are centred on the math axis;
+  ◁ ▷ are the size of ⊲ ⊳.
+
+  ![Symbol sizes, stacked relations, primes and shapes](docs/symbols.png)
+
 - **Growing without getting heavier.** Display-size ∑ ∏ ∐ and the other big operators are drawn two
   cap heights tall (about 1.5 em) and wider than their text-size forms, so that they hold their own
   above a tall formula; large delimiters and radicals are redrawn at each size. All of them keep
@@ -101,8 +115,9 @@ math font follows the formula.
   Inter's widths: straight stems and diagonals become two thin lines, round letters get one thin
   line inside the bowl, so that ℝ ℕ ℤ ℚ ℂ stay open at text size.
 - **Monospace** letters and digits come from [Paper Mono](https://github.com/paper-design/paper-mono),
-  scaled to Inter's cap height. **Fraktur**, the Hebrew letterlike symbols, card suits, music signs
-  and the Maltese cross come from [Noto Sans Math](https://github.com/notofonts/math).
+  scaled to Inter's cap height. **Fraktur**, the Hebrew letterlike symbols, card suits, music signs,
+  the Maltese cross and seven pictorial symbols (☡ ☻ ✽ ➛ ⌑ ⍼ ⏧) come from
+  [Noto Sans Math](https://github.com/notofonts/math).
 
 ## Building
 
@@ -124,7 +139,9 @@ cuts, Noto Sans Math, Paper Mono).
 | `intermath/geom.py` | Shapes, boolean operations, stroking of lines and curves |
 | `intermath/core.py` | Constants measured from Inter, source cuts, the glyph builder |
 | `intermath/alphabets.py`, `redesign.py`, `script.py`, `bb.py` | Math alphabets and redrawn letters |
-| `intermath/operators.py`, `relations.py`, `arrows.py`, `misc.py` | Symbols |
+| `intermath/operators.py`, `relations.py`, `arrows.py`, `misc.py` | The core symbols |
+| `intermath/supops.py`, `miscmath.py`, `arrows2.py`, `shapes.py`, `extras.py` | The rest of the Unicode math blocks |
+| `intermath/kit.py` | Shared sizes and building blocks of the symbols |
 | `intermath/delimiters.py`, `bigops.py`, `accents.py` | Everything that grows |
 | `intermath/ssty.py`, `features.py`, `mathtable.py` | Script-size variants, `GSUB`, `MATH` |
 | `tests/` | `check.py` (coverage and table checks), LaTeX, Typst and MathML test documents |
@@ -144,6 +161,11 @@ Known limits:
 - Chromium picks display-size operators before it applies font features, so with `ss09` it sets
   upright integrals in text style but keeps the slanted ones in display style, and with `ss13` the
   display-size ∏ ∐ keep the plain bar. LuaLaTeX, XeLaTeX and Typst apply both sets at every size.
+- The fences outside the core set (white brackets, bags, moustaches and the like) have five drawn
+  sizes up to 3 em and no extender; ( ) [ ] { } | ‖ ⌊ ⌋ ⌈ ⌉ grow without limit. Of the
+  arrows, the basic ones stretch (`\xrightarrow`, `\overrightarrow`); the supplemental arrow blocks
+  have one size.
+- U+1EEF0 and U+1EEF1, the stretched Arabic operators, are not in the font.
 - In `unicode-math`, `\mathtt`, `\mathsf` and `\mathrm` take their letters from the text fonts by
   default; `\symtt` (or the package option `mathtt=sym`) uses the font's own monospace alphabet.
 
