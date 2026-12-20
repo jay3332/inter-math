@@ -6,7 +6,14 @@ from .delimiters import BASE_H, SIZES, bracket, brace, paren
 from .geom import BIG, curve, polyline, rect
 
 ACC_Y = 1282          # bottom of Inter's circumflex: accents sit this far above the x-height
-WIDTHS = [1150, 1700, 2300, 3000, 3800]
+# Size ladders of the stretchy accents.  The steps are small so that an accent grows with its base
+# rather than jumping from the text size to almost the full width: Typst widens every accent over
+# a wide base, TeX the \wide ones.  Each (width, k) of LADDER also sets height and weight.
+LADDER = [(880, -0.5), (1150, 0), (1400, 0.5), (1700, 1), (2000, 1.5), (2300, 2), (3000, 3), (3800, 4)]
+WIDTHS = [wd for wd, _ in LADDER]
+BAR = 640             # the bar accent: as long as the circumflex is wide (Inter's text macron is 554)
+BAR_WIDTHS = [760, 880, 1000, 1150, 1300, 1500, 1700, 2000, 2300]
+ARROW_WIDTHS = [950, 1150, 1400, 1700, 2000, 2300, 3000]
 CONN = 200
 
 
@@ -52,11 +59,11 @@ def build(B):
                 B.hvar[g] = [g] + names[1:]
         return names
 
-    hats = [hat(wd, 300 + 30 * i, 135 + 6 * i).t(0, ACC_Y) for i, wd in enumerate(WIDTHS)]
+    hats = [hat(wd, 300 + 30 * i, 135 + 6 * i).t(0, ACC_Y) for wd, i in LADDER]
     wide("uni0302", hats, also=(0x5E, 0x2C6))
     wide("uni030C", [h.flipy(ACC_Y + (h.bounds[3] - ACC_Y) / 2) for h in hats], also=(0x2C7,))
     tils = []
-    for i, wd in enumerate(WIDTHS):
+    for wd, i in LADDER:
         a, w = 78 + 9 * i, 138 + 6 * i
         t = tilde(wd, a, w)
         tils.append(t.t(0, ACC_Y + 30 - t.bounds[1]))
@@ -65,9 +72,12 @@ def build(B):
     # bars: macron / overline / underline, with an extender so they reach any width
     def bar_family(name, y0, th, cp=None, new=False, also=()):
         if new:
-            B.add(name, rect(0, y0, 560, y0 + th).t(-280 if False else 0, 0), 0, cp, klass=3)
-            B.accent[name] = 280
-        shapes = [rect(0, y0, wd, y0 + th) for wd in WIDTHS[:3]]
+            B.add(name, rect(0, y0, BAR, y0 + th), 0, cp, klass=3)
+            B.accent[name] = BAR / 2
+        else:                       # lengthen Inter's mark about its own centre, which keeps its anchors true
+            c = centre(name)
+            B.add(name, rect(c - BAR / 2, y0, c + BAR / 2, y0 + th), 0, klass=3)
+        shapes = [rect(0, y0, wd, y0 + th) for wd in BAR_WIDTHS]
         wide(name, shapes, also=also)
         B.add(name + ".x", rect(0, y0, 600, y0 + th), 600, klass=1)
         B.hasm[name] = ([(name + ".x", True, CONN, CONN)], 0)
@@ -88,7 +98,7 @@ def build(B):
         base = maker(0, 760).t(0, y)
         B.add(name, base.t(60, 0), 0, cp, klass=3)
         B.accent[name] = 60 + 380
-        shapes = [maker(0, wd).t(0, y) for wd in WIDTHS[:4]]
+        shapes = [maker(0, wd).t(0, y) for wd in ARROW_WIDTHS]
         wide(name, shapes)
         long = maker(0, 4000)
         P, E = 520, 400
@@ -115,7 +125,7 @@ def build(B):
 
     # tilde below, stretching like the one above
     utils = []
-    for i, wd in enumerate(WIDTHS):
+    for wd, i in LADDER:
         t = tilde(wd, 78 + 9 * i, 138 + 6 * i)
         utils.append(t.t(0, -230 - t.bounds[3]))
     t0 = tilde(600, 74, 134)
