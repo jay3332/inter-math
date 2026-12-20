@@ -2,7 +2,7 @@
 from .core import AXIS
 import math
 
-from .geom import BIG, curve, dot, hbar, line, rect, ring, vbar
+from .geom import BIG, Shape, curve, dot, hbar, line, rect, ring, vbar
 from .kit import cap, circled, cup, sqcup, vee, wedge_sym
 
 A = AXIS
@@ -145,11 +145,20 @@ def build(B):
         return T_INT * y + w / 2
 
     KI = 2.0
-    base = B.shape("integral")
-    bw = B.width("integral")
+    # text size: 1.15 em tall, so that limits set at script size do not dwarf an inline integral
+    # (Inter's own glyph is 1 em).  Upright form: Inter's outline between Light and Regular, scaled up
+    # so that the stem comes out at Regular weight.
+    H_TEXT = 2360
+    reg = B.src("r")
+    rb = reg.shape("integral").bounds
+    KT, MIX = H_TEXT / (rb[3] - rb[1]), 0.48
+    lerp = [(op, [(xl + (xr - xl) * MIX, yl + (yr - yl) * MIX) for (xl, yl), (xr, yr) in zip(pl, pr)])
+            for (op, pl), (_, pr) in zip(light.ops("integral"), reg.ops("integral"))]
+    base = centred(Shape.from_ops(lerp).scale(KT), (rb[3] + rb[1]) / 2)
+    bw = (light.width("integral") + (reg.width("integral") - light.width("integral")) * MIX) * KT
     disp = centred(xlight.shape("integral").scale(KI))
     dw = xlight.width("integral") * KI
-    IC_T, IC_D = 250, 540            # upright: how far a subscript tucks under the top hook
+    IC_T, IC_D = 290, 540            # upright: how far a subscript tucks under the top hook
     H_T = base.bounds[3] - base.bounds[1]
     CY_T = (base.bounds[3] + base.bounds[1]) / 2
     H_D = disp.bounds[3] - disp.bounds[1]
@@ -189,8 +198,10 @@ def build(B):
             ic = round(adv - sub_x)
             B.add(name + sfx, sh, adv, cp if not sfx else None)
             B.italic[name + sfx] = ic
-            if sfx:
-                B.extended.add(name + sfx)
+            # every size is an "extended shape", the text size too (as in Latin Modern Math): engines
+            # that add the italic correction to the width of ordinary glyphs (Typst) would otherwise
+            # push both limits of an inline integral away from it
+            B.extended.add(name + sfx)
             names.append(name + sfx)
         B.vvar[name] = names
         # -- upright (ss09)
@@ -202,13 +213,13 @@ def build(B):
             shift = max(0, lsb_fix - sh.bounds[0])
             return sh.t(shift, 0), shift
         up = name + ".up"
-        sh_t, sft = make(base, 500, 60, H_T, CY_T)
+        sh_t, sft = make(base, 575, 70, H_T, CY_T)
         sh_d, sfd = make(disp, 760, 80, H_D, A)
         adv_d = round(dw + 760 * (n - 1) + sfd)
-        B.add(up, sh_t, round(bw + 500 * (n - 1) + sft))
+        B.add(up, sh_t, round(bw + 575 * (n - 1) + sft))
         B.add(up + ".dp", sh_d, adv_d)
         B.vvar[up] = [up, up + ".dp"]
-        B.extended.add(up + ".dp")
+        B.extended.update((up, up + ".dp"))
         B.italic[up] = IC_T
         B.italic[up + ".dp"] = IC_D
         B.feat["ss09"][name] = up
