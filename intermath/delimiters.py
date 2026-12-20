@@ -153,9 +153,13 @@ def fslash(h):
 
 
 # --- radical -------------------------------------------------------------------
-def radical(h, m, nub=30):
+RAD_OVER = RULE // 2   # the nub runs this far past the advance, under the start of the rule
+
+
+def radical(h, m, nub=30, over=RAD_OVER):
     """Radical of total height h with bottom at y=0; m = lean (dx/dy) of the long stroke.
-    Returns (shape, advance).  The top-right nub has the rule thickness so the vinculum joins cleanly."""
+    Returns (shape, advance).  The top-right nub has the rule thickness and overlaps the rule that the
+    engine starts at the advance: outlines that only touch leave a light seam on screen."""
     s = h / 1700
     q = s ** 0.3
     tperp = 190 * s ** 0.2
@@ -167,7 +171,7 @@ def radical(h, m, nub=30):
     yv = (413 * q + 0.366 * 785 * q - (xr - tw - m * h)) / (m + 0.366)
     xv = xr - tw - m * (h - yv)
     pts = [(413 * q, 785 * q), (76 * q, 785 * q), (76 * q, 619 * q), (270 * q, 619 * q), (xb1, 0), (xb2, 0),
-           (xr - m * RULE, h - RULE), (xr + nub, h - RULE), (xr + nub, h), (xr - tw, h), (xv, yv)]
+           (xr - m * RULE, h - RULE), (xr + nub + over, h - RULE), (xr + nub + over, h), (xr - tw, h), (xv, yv)]
     sh = poly(pts)
     lsb = 70
     return sh.t(lsb - 76 * q, 0), xr + nub + lsb - 76 * q
@@ -350,16 +354,16 @@ def build(B):
     B.extended.update(names[1:])
     # assembly: hook with an upright stroke, upright extender, top piece with the rule nub
     h_asm = 3000
-    shb, advb = radical(h_asm, 0.0, nub=0)
+    shb, advb = radical(h_asm, 0.0, nub=0, over=0)
     s = h_asm / 1700
     tw = 190 * s ** 0.2
     bb = shb.bounds
     xr = bb[2]                      # right edge of the upright stroke
-    nub = 30
+    nub = 150                       # the stroke is upright here: keep the radicand off it
     adv = round(xr + nub)
     bot_piece = shb & rect(-BIG, -BIG, BIG, h_asm - 300)
     ext_piece = rect(xr - tw, 0, xr, EXT)
-    top_piece = rect(xr - tw, 0, xr, 700) | rect(xr - tw, 700 - RULE, xr + nub, 700)
+    top_piece = rect(xr - tw, 0, xr, 700) | rect(xr - tw, 700 - RULE, xr + nub + RAD_OVER, 700)
     B.add("radical.bot", bot_piece, adv)
     B.add("radical.ext", ext_piece, adv)
     B.add("radical.top", top_piece, adv)
