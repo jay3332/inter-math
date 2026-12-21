@@ -6,8 +6,11 @@ from .geom import BIG, Shape, curve, dot, hbar, line, rect, ring, vbar
 from .kit import cap, circled, cup, sqcup, vee, wedge_sym
 
 A = AXIS
-TEXT_H, DISP_H = 1760, 3000          # Inter's own summation is 1760 tall; display: two cap heights
-DISP_W = 212                         # stroke of the display-size operators
+REF_H = 1760                         # Inter's own summation: widths below are given at this height
+TEXT_H, DISP_H = 2030, 3000          # text size: 1.36 cap heights, about 1 em; display: two cap heights
+TEXT_W, DISP_W = 180, 212            # strokes at the two sizes
+# (suffix, height, stroke, scale of the widths) for the two sizes of a drawn n-ary operator
+NARY_SIZES = (("", TEXT_H, TEXT_W, TEXT_H / REF_H), (".dp", DISP_H, DISP_W, DISP_H / REF_H))
 CONN = 250
 
 
@@ -48,6 +51,22 @@ def build(B):
     def big_prod(W=2200):
         return rect(0, y1 - D_BAR, W, y1) | rect(0, y0, D_LEG, y1) | rect(W - D_LEG, y0, W, y1)
 
+    # text size: Inter's own glyphs enlarged to TEXT_H.  The outline is taken between Light and Regular
+    # so that the enlarged stroke matches the drawn operators instead of getting heavier.
+    reg = B.src("r")
+    K = TEXT_H / REF_H
+    def leg(src):                    # thickness of the product's left leg
+        xs = sorted({round(x) for _, pts in src.ops("product") for x, _ in pts})
+        return xs[1] - xs[0]
+    mix = (leg(reg) * TEXT_W / 172 / K - leg(light)) / (leg(reg) - leg(light))
+    for name in ("summation", "product"):
+        ops = [(op, [(xl + (xr - xl) * mix, yl + (yr - yl) * mix) for (xl, yl), (xr, yr) in zip(pl, pr)])
+               for (op, pl), (_, pr) in zip(light.ops(name), reg.ops(name))]
+        sh = Shape.from_ops(ops).scale(K)
+        b = sh.bounds
+        sh = sh.scale(1, TEXT_H / (b[3] - b[1]))                 # both exactly TEXT_H tall
+        B.add(name, centred(sh), round((light.width(name) + (reg.width(name) - light.width(name)) * mix) * K), None)
+
     for name, sh, lsb, rsb in (("summation", big_sum(), 90, 120), ("product", big_prod(), 280, 280)):
         variant(name, sh.t(lsb, 0), round(sh.bounds[2] + lsb + rsb))
     prod = B.shape("product")
@@ -63,9 +82,9 @@ def build(B):
         B.add(alt, (sh | ext).t(e, 0), B.width(name) + 2 * e)   # side bearings stay as they were
         B.feat["ss13"][name] = alt
 
-    reg = B.src("r").ops("product")
-    ys = sorted({round(y) for _, pts in reg for _, y in pts})
-    xs = sorted({round(x) for _, pts in reg for x, _ in pts})
+    pops = B.shape("product").ops()
+    ys = sorted({round(y) for _, pts in pops for _, y in pts})
+    xs = sorted({round(x) for _, pts in pops for x, _ in pts})
     for name, bottom in (("product", False), ("uni2210", True)):
         overhang(name, name + ".ob", ys[-1] - ys[-2], xs[1] - xs[0], bottom)
         overhang(name + ".dp", name + ".ob.dp", D_BAR, D_LEG, bottom)
@@ -77,7 +96,7 @@ def build(B):
     def nary(cp, draw, wd_text, lsb=170):
         """draw(x0, x1, y0, y1, w) -> shape."""
         name = B.uname(cp)
-        for suffix, h, w, k in (("", TEXT_H, 172, 1.0), (".dp", DISP_H, DISP_W, DISP_H / TEXT_H)):
+        for suffix, h, w, k in NARY_SIZES:
             wd = wd_text * k
             l = lsb * (1 + (k - 1) * 0.6)
             sh = draw(l, l + wd, A - h / 2, A + h / 2, w)
@@ -108,7 +127,7 @@ def build(B):
         return cup(x0, x1, y0, y1, w) | hbar(cx - arm, cx + arm, cy, w * 0.9) | vbar(cx, cy - arm, cy + arm, w * 0.9)
     nary(0x2A04, uplus, W)
     nary(0x2A03, lambda x0, x1, y0, y1, w: cup(x0, x1, y0, y1, w) | dot((x0 + x1) / 2, y0 + (y1 - y0) * 0.55, w * 0.85), W)
-    D = TEXT_H
+    D = REF_H
     nary(0x2A01, bigcirc(lambda cx, cy, r, w: hbar(cx - r, cx + r, cy, w) | vbar(cx, cy - r, cy + r, w)), D)
     nary(0x2A02, bigcirc(lambda cx, cy, r, w: (hbar(cx - r, cx + r, cy, w) | vbar(cx, cy - r, cy + r, w)).rot(45, (cx, cy))), D)
     nary(0x2A00, bigcirc(lambda cx, cy, r, w: dot(cx, cy, w * 1.05)), D)

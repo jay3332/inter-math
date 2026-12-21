@@ -106,7 +106,9 @@ math font follows the formula.
 
   ![Symbol sizes, stacked relations, primes and shapes](docs/symbols.png)
 
-- **Growing without getting heavier.** Display-size ∑ ∏ ∐ and the other big operators are drawn two
+- **Growing without getting heavier.** Text-size ∑ ∏ ⋃ ⋂ and the other big operators are 1.36 cap
+  heights tall (about 1 em), clearly larger than the binary ∪ ∩ and a little taller than the
+  parentheses; Inter's own ∑ and ∏ are 1.18. Their display-size forms are drawn two
   cap heights tall (about 1.5 em) and wider than their text-size forms, so that they hold their own
   above a tall formula; large delimiters and radicals are redrawn at each size. All of them keep
   a stroke close to that of the text rather than the stroke of a magnified glyph.

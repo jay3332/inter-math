@@ -9,7 +9,7 @@ import math
 import pathops
 from fontTools.pens.areaPen import AreaPen
 
-from .bigops import DISP_H, DISP_W, TEXT_H
+from .bigops import DISP_H, DISP_W, NARY_SIZES, TEXT_H
 from .core import AXIS, OPL, OPR, OPW, SW
 from .geom import BIG, Shape, arc, curve, dot, ellipse, hbar, line, poly, polyline, rect, ring, vbar
 from .kit import (BAR_PITCH, CHEV, CX, DOT_R, EQ_OFF, LAT, LAT_ADV, STACK_GAP, SUB_ADV, SUB_CX, SUB_H, SUB_X1, TRI_OFF, bar, cap,
@@ -255,7 +255,7 @@ def build(B):
         return mark
 
     def m_sum(sh, cx, cy, r, w, H):
-        s = B.shape("summation" if H < 3000 else "summation.dp")
+        s = B.shape("summation").scale(0.87) if H < 3000 else B.shape("summation.dp")   # the integral must clear it
         b = s.bounds
         my = (b[1] + b[3]) / 2
         tip = s.xspan_at(my - 6, my + 6)[1]                  # the stem runs through the point of the sum
@@ -292,7 +292,7 @@ def build(B):
     def nary(cp, draw, wd_text, lsb=170):
         """draw(x0, x1, y0, y1, w) -> shape."""
         name = B.uname(cp)
-        for suffix, h, w, k in (("", TEXT_H, 172, 1.0), (".dp", DISP_H, DISP_W, DISP_H / TEXT_H)):
+        for suffix, h, w, k in NARY_SIZES:
             wd = wd_text * k
             l = lsb * (1 + (k - 1) * 0.6)
             sh = draw(l, l + wd, A - h / 2, A + h / 2, w)

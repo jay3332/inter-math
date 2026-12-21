@@ -15,7 +15,7 @@ from .kit import (CX, DOT_R, EQ_OFF, LAT, LAT_ADV, NEG_SLOPE, STACK_GAP, SUB_ADV
 
 A = AXIS
 CW = 150            # stroke of compound signs (circled, boxed, triangles), as in operators.py
-TEXT_H, DISP_H, DISP_W = 1760, 3000, 212     # n-ary operator sizes, as in bigops.py
+from .bigops import NARY_SIZES
 
 
 # --- helpers -----------------------------------------------------------------------------------
@@ -230,7 +230,7 @@ def build(B):
     # large up / down tack, with display sizes
     def nary(cp, draw, wd_text, lsb=170):
         name = B.uname(cp)
-        for suffix, h, w, k in (("", TEXT_H, 172, 1.0), (".dp", DISP_H, DISP_W, DISP_H / TEXT_H)):
+        for suffix, h, w, k in NARY_SIZES:
             wd = wd_text * k
             l = lsb * (1 + (k - 1) * 0.6)
             sh = draw(l, l + wd, A - h / 2, A + h / 2, w)
